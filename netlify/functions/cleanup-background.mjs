@@ -98,6 +98,7 @@ function partMask(lab, w, h) {
   }
   const bg = border.map((v) => { v.sort((p, q) => p - q); return v[v.length >> 1]; });
   const n = w * h, m = new Uint8Array(n);
+  m.bgChroma = Math.hypot(bg[1], bg[2]);
   for (let i = 0; i < n; i++) {
     const dL = lab[i * 3] - bg[0], da = lab[i * 3 + 1] - bg[1], db = lab[i * 3 + 2] - bg[2];
     m[i] = Math.hypot(dL, da, db) > 25 ? 255 : 0;
@@ -115,6 +116,9 @@ async function colorMatch(origJpg, editPng) {
   const { data: e, info } = await sharp(editPng).removeAlpha().raw().toBuffer({ resolveWithObject: true });
   const oLab = labImage(o), eLab = labImage(e);
   const om = partMask(oLab, oi.width, oi.height), me = partMask(eLab, info.width, info.height);
+  // A strongly coloured backdrop (e.g. the red sheet) tints the part in the original; copying
+  // that colour would carry the cast over, so leave the AI's colour alone.
+  if (om.bgChroma > 20) return { png: editPng, note: 'skipped (coloured backdrop)' };
   const so = stats(oLab, om), se = stats(eLab, me);
   const frac = (st, w, h) => (st ? st.n / (w * h) : 0);
   for (const f of [frac(so, oi.width, oi.height), frac(se, info.width, info.height)]) {
