@@ -174,8 +174,24 @@
       picked = picked.filter(function (id) { return byId[id] && byId[id].status === 'approved'; });
       render();
       schedulePoll();
+      refreshDetail();
     }, fail);
   }
+  // An open detail window that was showing "Cleaning up…" re-renders once the cleanup lands,
+  // keeping any name or caption typed in the meantime.
+  function refreshDetail() {
+    if (!dlg.open || !dlg.dataset.id) return;
+    var it = byId[dlg.dataset.id];
+    if (!it || dlg.dataset.status !== 'processing' || it.status === 'processing') return;
+    var n = dlg.querySelector('#dName'), c = dlg.querySelector('#dNote');
+    var keep = n && c ? { name: n.value, note: c.value } : null;
+    openDetail(it.id);
+    if (keep) { dlg.querySelector('#dName').value = keep.name; dlg.querySelector('#dNote').value = keep.note; }
+    toast(it.status === 'error' ? 'The cleanup failed. See the message above.' : 'New version is ready.');
+  }
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden && items.some(function (it) { return it.status === 'processing'; })) load();
+  });
   function schedulePoll() {
     clearTimeout(pollTimer);
     if (items.some(function (it) { return it.status === 'processing'; })) pollTimer = setTimeout(load, 10000);
@@ -299,10 +315,11 @@
               '<label class="pl-check"><input type="checkbox" id="rClear"' + (it.clear ? ' checked' : '') + '> Clear part</label></div>' +
             '<label class="pl-field"><span>Notes for the AI <small>(what to fix this time)</small></span><textarea class="pl-input" id="rExtra" maxlength="600" placeholder="e.g. The part came out too light. Keep the calipers.">' + esc(it.extra) + '</textarea></label>' +
             '<button class="pl-btn" type="button" id="rGo"' + (it.status === 'processing' ? ' disabled' : '') + '>Re-run cleanup</button>' +
-            '<p class="hint">Makes a new version and keeps the old ones. About two minutes.</p>' +
+            '<p class="hint">Makes a new version and keeps the old ones. Takes about a&nbsp;minute.</p>' +
           '</div>' : '') +
         '</div>' +
       '</div>';
+    dlg.dataset.id = it.id; dlg.dataset.status = it.status;
     if (!dlg.open) dlg.showModal();
     try { history.replaceState(null, '', '?id=' + it.id); } catch (e) {}
 
@@ -328,7 +345,7 @@
     if (rGo) rGo.onclick = function () {
       rGo.disabled = true; rGo.innerHTML = '<span class="pl-spin"></span> Starting…';
       L.call('rerun', { id: it.id, bg: dlg.querySelector('[name=rbg]:checked').value, clear: dlg.querySelector('#rClear').checked, extra: dlg.querySelector('#rExtra').value })
-        .then(function (j) { upsert(j.item); openDetail(it.id); toast('Cleanup started. It will show up here in about two minutes.'); },
+        .then(function (j) { upsert(j.item); openDetail(it.id); toast('Cleanup started. It will show up here in about a minute.'); },
           function (e) { rGo.disabled = false; rGo.textContent = 'Re-run cleanup'; fail(e); });
     };
   }

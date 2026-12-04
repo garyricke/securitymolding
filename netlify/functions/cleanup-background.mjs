@@ -87,13 +87,21 @@ function labImage(raw) {
   for (let i = 0; i < n; i++) lab.set(toLab(raw[i * 3], raw[i * 3 + 1], raw[i * 3 + 2]), i * 3);
   return lab;
 }
-function partMask(lab) { // coloured, or clearly darker than the background sweep
-  const n = lab.length / 3, hist = new Uint32Array(101);
-  for (let i = 0; i < n; i++) hist[Math.max(0, Math.min(100, Math.round(lab[i * 3])))]++;
-  let acc = 0, p90 = 100;
-  for (let v = 0; v <= 100; v++) { acc += hist[v]; if (acc >= n * 0.9) { p90 = v; break; } }
-  const m = new Uint8Array(n);
-  for (let i = 0; i < n; i++) m[i] = (Math.hypot(lab[i * 3 + 1], lab[i * 3 + 2]) > 7 || lab[i * 3] < p90 - 30) ? 255 : 0;
+// The part = pixels clearly different from the backdrop. The backdrop colour is the median of
+// the photo's outer border, so a grey, blue-grey or warm sweep works as well as a white one
+// (a fixed "colourful or dark" test once counted a blue-grey sweep as part and washed a red part out).
+function partMask(lab, w, h) {
+  const bw = Math.max(2, Math.round(Math.min(w, h) * 0.04)), border = [[], [], []];
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    if (x >= bw && x < w - bw && y >= bw && y < h - bw) continue;
+    const i = (y * w + x) * 3; for (let c = 0; c < 3; c++) border[c].push(lab[i + c]);
+  }
+  const bg = border.map((v) => { v.sort((p, q) => p - q); return v[v.length >> 1]; });
+  const n = w * h, m = new Uint8Array(n);
+  for (let i = 0; i < n; i++) {
+    const dL = lab[i * 3] - bg[0], da = lab[i * 3 + 1] - bg[1], db = lab[i * 3 + 2] - bg[2];
+    m[i] = Math.hypot(dL, da, db) > 25 ? 255 : 0;
+  }
   return m;
 }
 function stats(lab, mask) {
@@ -103,11 +111,18 @@ function stats(lab, mask) {
   return { n, mean: s.map((v) => v / n), std: q.map((v, c) => Math.sqrt(Math.max(v / n - (s[c] / n) ** 2, 0))) };
 }
 async function colorMatch(origJpg, editPng) {
-  const o = await sharp(origJpg).resize(1024, 1024, { fit: 'inside' }).removeAlpha().raw().toBuffer();
+  const { data: o, info: oi } = await sharp(origJpg).resize(1024, 1024, { fit: 'inside' }).removeAlpha().raw().toBuffer({ resolveWithObject: true });
   const { data: e, info } = await sharp(editPng).removeAlpha().raw().toBuffer({ resolveWithObject: true });
   const oLab = labImage(o), eLab = labImage(e);
-  const so = stats(oLab, partMask(oLab)), me = partMask(eLab), se = stats(eLab, me);
-  if (!so || !se || se.n < e.length / 3 * 0.01) return { png: editPng, note: 'skipped (no part found)' };
+  const om = partMask(oLab, oi.width, oi.height), me = partMask(eLab, info.width, info.height);
+  const so = stats(oLab, om), se = stats(eLab, me);
+  const frac = (st, w, h) => (st ? st.n / (w * h) : 0);
+  for (const f of [frac(so, oi.width, oi.height), frac(se, info.width, info.height)]) {
+    if (f < 0.01 || f > 0.7) return { png: editPng, note: 'skipped (could not find the part)' };
+  }
+  // Nudge, never repaint: cap the shift so a bad measurement can't change the part's colour much.
+  const lim = [10, 8, 8];
+  so.mean = so.mean.map((v, c) => se.mean[c] + Math.max(-lim[c], Math.min(lim[c], v - se.mean[c])));
   // soft mask: grow ~2px then feather, like MaxFilter(5)+GaussianBlur(3)
   const grown = await sharp(Buffer.from(me), { raw: { width: info.width, height: info.height, channels: 1 } }).blur(1.5).threshold(20).extractChannel(0).raw().toBuffer();
   const alpha = await sharp(grown, { raw: { width: info.width, height: info.height, channels: 1 } }).blur(3).extractChannel(0).raw().toBuffer();
@@ -122,6 +137,8 @@ async function colorMatch(origJpg, editPng) {
   const png = await sharp(out, { raw: { width: info.width, height: info.height, channels: 3 } }).png().toBuffer();
   return { png, note: `L ${se.mean[0].toFixed(1)} -> ${so.mean[0].toFixed(1)}` };
 }
+
+export { colorMatch }; // for local testing
 
 export default async (req) => {
   let b;
