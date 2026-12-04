@@ -1,7 +1,7 @@
 /* Shared helpers for the part library functions.
    Env vars (Netlify -> Site configuration -> Environment variables, mark secret):
      LIBRARY_PASSWORD  password Julian/Jeannie type on /upload and /library
-     OPENAI_API_KEY    gpt-image-1.5 edits
+     OPENAI_API_KEY    gpt-image edits
      CLOUDINARY_URL    cloudinary://<key>:<secret>@<cloud>                      */
 import { getStore } from '@netlify/blobs';
 import { createHash, timingSafeEqual, randomBytes } from 'node:crypto';
@@ -23,10 +23,32 @@ export function passwordOk(given) {
   return timingSafeEqual(a, b);
 }
 
-export function newId() {
-  // 8 chars, lowercase, no look-alikes; unguessable enough that /samples links can't be enumerated
+export function newId(len = 8) {
+  // lowercase, no look-alikes; unguessable enough that /samples and /s/ links can't be enumerated
   const abc = '23456789abcdefghjkmnpqrstuvwxyz';
-  return [...randomBytes(8)].map((n) => abc[n % abc.length]).join('');
+  return [...randomBytes(len)].map((n) => abc[n % abc.length]).join('');
+}
+
+// Short presentation links: /s/<code> -> { for, t, from, p:[ids] }. Same settings always get the same code.
+const PEOPLE = ['julian', 'jeannie'];
+export function cleanLink(b) {
+  const clip = (v, n) => (typeof v === 'string' ? v.trim().slice(0, n) : '');
+  return {
+    for: clip(b.for, 60), t: clip(b.t, 90), from: PEOPLE.includes(b.from) ? b.from : '',
+    p: (Array.isArray(b.p) ? b.p : []).filter((id) => typeof id === 'string' && /^[a-z0-9]{3,20}$/.test(id)).slice(0, 40),
+  };
+}
+export async function getLink(code) {
+  return /^[a-z0-9]{4,12}$/.test(code || '') ? store().get('link/' + code, { type: 'json' }) : null;
+}
+export async function shortLink(link) {
+  const s = store(), key = 'linkkey/' + createHash('sha256').update(JSON.stringify(link)).digest('hex').slice(0, 32);
+  let code = await s.get(key);
+  if (code) return code;
+  do { code = newId(6); } while (await s.get('link/' + code));
+  await s.setJSON('link/' + code, { ...link, createdAt: new Date().toISOString() });
+  await s.set(key, code);
+  return code;
 }
 
 export function cloudinary() {

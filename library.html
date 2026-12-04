@@ -369,19 +369,26 @@
           '<option value="julian">Julian Ricke · Customer Service</option><option value="jeannie">Jeannie Ricke · President</option><option value="">Shop main line only</option></select></label>' +
         '<div class="linkbox"><input class="pl-input" id="pUrl" readonly aria-label="Presentation link"><button class="pl-btn pl-btn--red" type="button" id="pCopy">Copy link</button></div>' +
         '<div class="actions" style="margin-top:12px"><a class="pl-btn" id="pOpen" target="_blank" rel="noopener">Preview the page</a></div>' +
-        '<p class="hint">Paste the link into your email. The page shows the parts in the order you picked them. Renaming or re-captioning a part later updates every link that uses&nbsp;it.</p>' +
+        '<p class="hint">Paste the link into your email. The page shows the parts in the order you picked them. Changing the fields above makes a new&nbsp;link. Renaming or re-captioning a part later updates every link that uses&nbsp;it.</p>' +
       '</div>';
     var f = pres.querySelector('#pFrom'); if (prefs.from != null) f.value = prefs.from;
-    function build() {
-      var p = new URLSearchParams();
-      var v = pres.querySelector('#pFor').value.trim(); if (v) p.set('for', v);
-      var t = pres.querySelector('#pT').value.trim(); if (t) p.set('t', t);
-      if (f.value) p.set('from', f.value);
-      p.set('p', picked.join('-'));
-      var url = location.origin + '/samples?' + p.toString().replace(/%2C/g, ',');
-      pres.querySelector('#pUrl').value = url;
-      pres.querySelector('#pOpen').href = url;
-      try { localStorage.setItem(PREF, JSON.stringify({ from: f.value })); } catch (e) {}
+    // The link is a short /s/<code>; the server saves the settings and gives the same code for the same settings.
+    var uBox = pres.querySelector('#pUrl'), cBtn = pres.querySelector('#pCopy'), oBtn = pres.querySelector('#pOpen'), seq = 0, timer;
+    function setLink(url) {
+      uBox.value = url || 'Making the link…'; cBtn.disabled = !url;
+      if (url) { oBtn.href = url; oBtn.removeAttribute('aria-disabled'); } else { oBtn.removeAttribute('href'); oBtn.setAttribute('aria-disabled', 'true'); }
+    }
+    function build(e) {
+      var data = { for: pres.querySelector('#pFor').value.trim(), t: pres.querySelector('#pT').value.trim(), from: f.value, p: picked.slice() };
+      try { localStorage.setItem(PREF, JSON.stringify({ from: f.value })); } catch (er) {}
+      setLink(''); clearTimeout(timer); var my = ++seq;
+      timer = setTimeout(function () {
+        L.call('shorten', data).then(function (j) { if (my === seq) setLink(location.origin + '/s/' + j.code); }, function (er) {
+          if (my !== seq) return;
+          var p = new URLSearchParams(); if (data.for) p.set('for', data.for); if (data.t) p.set('t', data.t); if (data.from) p.set('from', data.from); p.set('p', data.p.join('-'));
+          setLink(location.origin + '/samples?' + p.toString()); fail(er);
+        });
+      }, e ? 600 : 0);
     }
     pres.oninput = build; f.onchange = build; build();
     pres.querySelector('#pCopy').onclick = function () {

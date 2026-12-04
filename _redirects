@@ -11,3 +11,6 @@
 /package.json     /404.html   404!
 /package-lock.json /404.html  404!
 /netlify.toml     /404.html   404!
+
+# Short presentation links from /library: /s/<code> renders the samples page for that saved link.
+/s/*   /samples.html   200

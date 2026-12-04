@@ -9,8 +9,9 @@
      sign                          -> signed params for a direct browser upload to Cloudinary
      create { id, name, bg, clear, extra, width, height }  -> new item, AI cleanup starts
      rerun  { id, bg, clear, extra }                       -> new cleanup version
-     update { id, name?, note?, status?, clean? }          -> edits / approve / hide      */
-import { json, passwordOk, newId, cloudinary, signParams, getItem, putItem, listItems } from '../lib/shared.mjs';
+     update { id, name?, note?, status?, clean? }          -> edits / approve / hide
+     shorten { for, t, from, p:[ids] }                    -> { code } for securitymolding.com/s/<code>   */
+import { json, passwordOk, newId, cloudinary, signParams, getItem, putItem, listItems, cleanLink, shortLink } from '../lib/shared.mjs';
 
 const RAW_FOLDER = 'securitymolding/library-raw/';
 const STALL_MS = 16 * 60 * 1000; // background functions stop at 15 min
@@ -99,6 +100,12 @@ export default async (req) => {
         }
         await putItem(item);
         return json(200, { ok: true, item });
+      }
+
+      case 'shorten': {
+        const link = cleanLink(b);
+        if (!link.p.length) return json(400, { error: 'Pick at least one part.' });
+        return json(200, { ok: true, code: await shortLink(link) });
       }
 
       case 'import': {

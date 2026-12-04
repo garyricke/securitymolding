@@ -14,12 +14,12 @@
 <meta property="og:image" content="https://res.cloudinary.com/dsbllwpbh/image/upload/f_jpg,q_auto,c_fill,w_1200,h_630,g_auto/securitymolding/parts/IMG_0617_openai_black">
 <meta property="og:type" content="website">
 <link rel="canonical" href="https://securitymolding.com/samples">
-<link rel="icon" type="image/svg+xml" href="assets/logo-security-molding-21spr2026.svg">
+<link rel="icon" type="image/svg+xml" href="/assets/logo-security-molding-21spr2026.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://res.cloudinary.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/brand.css">
+<link rel="stylesheet" href="/css/brand.css">
 <style>
   h1, h2, h3 { text-wrap: balance; }
   p, li, figcaption { text-wrap: pretty; }
@@ -107,7 +107,7 @@
 
 <header class="sp-top">
   <div class="sp-top__in">
-    <span class="sp-brand"><img src="assets/logo-security-molding-21spr2026.svg" alt=""><span>Security <b>Molding</b></span></span>
+    <span class="sp-brand"><img src="/assets/logo-security-molding-21spr2026.svg" alt=""><span>Security <b>Molding</b></span></span>
     <a class="sp-call" href="tel:+16305438607" aria-label="Call (630) 543-8607">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>
       <span>(630)&nbsp;543-8607</span>
@@ -170,7 +170,20 @@
   // No widows: bind the last two words of short dynamic lines.
   function nb(s) { s = esc(s).trim(); var i = s.lastIndexOf(' '); return i > 0 && s.length - i <= 14 ? s.slice(0, i) + '&nbsp;' + s.slice(i + 1) : s; }
 
-  var q = new URLSearchParams(location.search);
+  // Short links: /s/<code> holds the same settings as a long /samples?for=..&t=..&from=..&p=.. link.
+  var code = (location.pathname.match(/^\/s\/([a-z0-9]{4,12})\/?$/) || [])[1];
+  if (code) {
+    fetch('/api/samples?code=' + code).then(function (r) {
+      if (r.status === 404) return { missing: true };
+      if (!r.ok) throw new Error(r.status); return r.json();
+    }).then(function (j) {
+      if (j.missing) return start(new URLSearchParams(), null, 'missing');
+      var l = j.link || {};
+      start(new URLSearchParams({ for: l.for || '', t: l.t || '', from: l.from || '', p: (l.p || []).join('-') }), j);
+    }, function () { start(new URLSearchParams(), null, 'failed'); });
+  } else start(new URLSearchParams(location.search), null);
+
+  function start(q, pre, problem) {
   var who = (q.get('for') || '').trim().slice(0, 60);
   var head = (q.get('t') || '').trim().slice(0, 90);
   var from = PEOPLE[(q.get('from') || '').toLowerCase()];
@@ -199,14 +212,16 @@
   }
   function src(p, w) { return 'https://res.cloudinary.com/' + window.__cloud + '/image/upload/f_auto,q_auto,w_' + w + '/' + p.img; }
 
+  if (problem === 'missing') { msg('This link isn\'t working', 'Please reply to the email it came in, or call ' + SHOP.phone.replace(' ', '&nbsp;') + '.'); return; }
+  if (problem === 'failed') { msg('We couldn\'t load these parts', 'Please refresh the page, or call ' + SHOP.phone.replace(' ', '&nbsp;') + '.'); return; }
   if (!ids.length) {
     msg('No parts on this link', 'Please reply to the email it came in, or call ' + SHOP.phone.replace(' ', '&nbsp;') + '.');
     return;
   }
 
-  fetch('/api/samples?ids=' + ids.join(',')).then(function (r) {
+  (pre ? Promise.resolve(pre) : fetch('/api/samples?ids=' + ids.join(',')).then(function (r) {
     if (!r.ok) throw new Error(r.status); return r.json();
-  }).then(function (j) {
+  })).then(function (j) {
     window.__cloud = j.cloud;
     var map = {}; j.parts.forEach(function (p) { map[p.id] = p; });
     parts = ids.map(function (id) { return map[id]; }).filter(Boolean);
@@ -252,6 +267,7 @@
     if (!lb.open) return;
     if (e.key === 'ArrowRight') show(cur + 1); else if (e.key === 'ArrowLeft') show(cur - 1);
   });
+  } // start
 })();
 </script>
 </body>

@@ -21,7 +21,7 @@ p, li, figcaption { text-wrap: pretty; }
 .pl-btn--dark { background: var(--sm-black); border-color: var(--sm-black); color: #fff; }
 .pl-btn--dark:hover { background: var(--sm-gray-80); color: #fff; }
 .pl-btn--sm { font-size: 13px; padding: 6px 12px; }
-.pl-btn[disabled] { opacity: .45; cursor: not-allowed; }
+.pl-btn[disabled], .pl-btn[aria-disabled="true"] { opacity: .45; cursor: not-allowed; pointer-events: none; }
 
 .pl-chip { display: inline-flex; align-items: center; gap: 5px; font-family: var(--f-mono); font-size: 10px; font-weight: 700;
   letter-spacing: .08em; text-transform: uppercase; padding: 3px 8px; border-radius: 999px; background: var(--sm-gray-10); color: var(--sm-gray-80); white-space: nowrap; }
