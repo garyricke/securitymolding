@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Upload Part Photos · Security Molding (Internal)</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="canonical" href="https://securitymolding.com/upload">
+<link rel="icon" type="image/svg+xml" href="assets/logo-security-molding-21spr2026.svg">
+<link rel="apple-touch-icon" href="assets/logo-security-molding-21spr2026.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/brand.css">
+<link rel="stylesheet" href="css/partlib.css">
+<style>
+  .up-wrap { max-width: 720px; margin: 0 auto; padding: var(--s-5) var(--s-4) 160px; }
+  .up-intro { font-size: 16px; color: var(--sm-gray-80); margin: 0 0 var(--s-4); }
+  .up-pick { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center;
+    border: 2px dashed var(--sm-gray-40); border-radius: var(--r-md); background: #fff; padding: var(--s-6) var(--s-4); cursor: pointer; position: relative; }
+  .up-pick:hover, .up-pick:focus-within { border-color: var(--sm-red); }
+  .up-pick input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; }
+  .up-pick svg { width: 40px; height: 40px; color: var(--sm-red); }
+  .up-pick b { font-size: 19px; }
+  .up-pick small { color: var(--sm-muted); font-size: 14px; }
+  .up-tips { margin: var(--s-4) 0 0; padding: var(--s-3) var(--s-4); border-left: 3px solid var(--sm-red); background: #fff; border-radius: 0 8px 8px 0; font-size: 14px; color: var(--sm-gray-80); }
+  .up-tips ul { margin: 4px 0 0; padding-left: 18px; }
+  .up-tips li { margin: 2px 0; }
+
+  .up-list { display: grid; gap: var(--s-4); margin-top: var(--s-5); }
+  .up-row { display: grid; grid-template-columns: 112px minmax(0,1fr); gap: var(--s-4); background: #fff; border: 1px solid var(--sm-rule); border-radius: var(--r-md); padding: var(--s-4); position: relative; }
+  .up-thumb { width: 112px; height: 112px; border-radius: 8px; object-fit: cover; background: var(--sm-gray-10); display: block; }
+  .up-thumb--done { cursor: zoom-in; }
+  .up-x { position: absolute; top: 8px; right: 8px; width: 32px; height: 32px; border-radius: 50%; border: 0; background: transparent; color: var(--sm-muted); cursor: pointer; display: grid; place-items: center; }
+  .up-x:hover { background: var(--sm-gray-10); color: var(--sm-ink); }
+  .up-x svg { width: 18px; height: 18px; }
+  .up-opts { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-bottom: 10px; }
+  .up-opts .lbl { font-size: 13px; font-weight: 600; color: var(--sm-gray-80); }
+  .up-row details summary { font-size: 13px; font-weight: 600; color: var(--sm-gray-80); cursor: pointer; margin-bottom: 6px; }
+  .up-state { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; margin-top: 8px; min-height: 20px; }
+  .up-state--err { color: var(--sm-red-deep); }
+  .up-state--ok { color: #11612E; }
+  .up-bar { height: 4px; background: var(--sm-gray-10); border-radius: 4px; overflow: hidden; margin-top: 8px; }
+  .up-bar i { display: block; height: 100%; width: 0; background: var(--sm-red); transition: width .2s; }
+  .up-row.locked .pl-field, .up-row.locked .up-opts, .up-row.locked details { pointer-events: none; opacity: .6; }
+  .up-row.locked .up-x { display: none; }
+
+  .up-go { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; padding: var(--s-3) var(--s-4) calc(var(--s-3) + env(safe-area-inset-bottom));
+    background: rgba(255,255,255,.96); backdrop-filter: blur(10px); border-top: 1px solid var(--sm-rule); display: flex; gap: var(--s-3); justify-content: center; }
+  .up-go[hidden] { display: none; }
+  .up-go .pl-btn { flex: 1; max-width: 420px; padding: 14px 18px; font-size: 16px; }
+  dialog.up-lb { border: 0; padding: 0; background: transparent; max-width: 96vw; }
+  dialog.up-lb::backdrop { background: rgba(10,10,10,.9); }
+  dialog.up-lb img { display: block; max-width: 96vw; max-height: 88vh; border-radius: 8px; }
+  @media (max-width: 480px) {
+    .up-row { grid-template-columns: 84px minmax(0,1fr); gap: var(--s-3); padding: var(--s-3); }
+    .up-thumb { width: 84px; height: 84px; }
+    .pl-bar .pl-btn span { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="pl-bar">
+  <img src="assets/logo-security-molding-21spr2026.svg" alt="">
+  <div><div class="mono">Internal · Part Library</div><h1>Upload part&nbsp;photos</h1></div>
+  <div class="pl-bar__sp"></div>
+  <a class="pl-btn pl-btn--sm" href="/library" aria-label="Open the library">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+    <span>Library</span>
+  </a>
+</header>
+
+<main class="up-wrap">
+  <p class="up-intro">Take a photo in the light box, or pick some from your camera roll. Each one gets the AI cleanup and lands in the <a href="/library">library</a> in about two&nbsp;minutes for a final&nbsp;check.</p>
+
+  <label class="up-pick">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+    <b>Take or choose&nbsp;photos</b>
+    <small>One part per photo · you can pick&nbsp;several</small>
+    <input id="files" type="file" accept="image/*" multiple>
+  </label>
+
+  <div class="up-tips">
+    <b>For the best&nbsp;cleanup</b>
+    <ul>
+      <li>One part, centered, filling most of the&nbsp;frame.</li>
+      <li>Keep hands out of the shot. Calipers are fine; say so in the&nbsp;notes.</li>
+      <li>Clear parts: tick <b>Clear part</b> so the background shows&nbsp;through.</li>
+    </ul>
+  </div>
+
+  <div class="up-list" id="list" aria-live="polite"></div>
+</main>
+
+<div class="up-go" id="go" hidden>
+  <button class="pl-btn pl-btn--red" id="goBtn" type="button">Upload &amp; clean&nbsp;up</button>
+</div>
+
+<dialog class="up-lb" id="lb"><img alt="" id="lbImg"></dialog>
+<div class="pl-toast" id="toast" hidden></div>
+
+<script src="js/partlib.js"></script>
+<script>
+(function () {
+  var L = window.PartLib, esc = L.esc;
+  var rows = [];   // { key, file, url, el, state, id }
+  var seq = 0, busy = false, pollTimer = null;
+  var list = document.getElementById('list'), go = document.getElementById('go'), goBtn = document.getElementById('goBtn');
+
+  var X = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+
+  function toast(m) { var t = document.getElementById('toast'); t.textContent = m; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(function () { t.hidden = true; }, 3200); }
+
+  document.getElementById('files').addEventListener('change', function (e) {
+    [].forEach.call(e.target.files, add);
+    e.target.value = '';
+    refresh();
+  });
+
+  function add(file) {
+    var k = 'r' + (++seq);
+    var el = document.createElement('div');
+    el.className = 'up-row';
+    el.innerHTML =
+      '<img class="up-thumb" alt="">' +
+      '<div>' +
+        '<label class="pl-field"><span>Part name <small>(optional)</small></span><input class="pl-input" name="name" maxlength="80" placeholder="e.g. Six-lobe knob" autocomplete="off"></label>' +
+        '<div class="up-opts"><span class="lbl">Background</span>' +
+          '<div class="pl-seg" role="radiogroup" aria-label="Background">' +
+            '<label><input type="radio" name="bg-' + k + '" value="white" checked><span>White</span></label>' +
+            '<label><input type="radio" name="bg-' + k + '" value="black"><span>Black</span></label>' +
+          '</div>' +
+          '<label class="pl-check"><input type="checkbox" name="clear"> Clear part</label>' +
+        '</div>' +
+        '<details><summary>Notes for the AI <small>(optional)</small></summary>' +
+          '<textarea class="pl-input" name="extra" maxlength="600" placeholder="e.g. Keep the calipers. The notch on the left is part of the design."></textarea></details>' +
+        '<div class="up-state"></div>' +
+      '</div>' +
+      '<button class="up-x" type="button" aria-label="Remove this photo">' + X + '</button>';
+    var r = { key: k, file: file, el: el, state: 'ready' };
+    // Thumbnail: browsers that can't draw HEIC just show the grey box.
+    try { r.url = URL.createObjectURL(file); el.querySelector('.up-thumb').src = r.url; } catch (e) {}
+    el.querySelector('.up-x').addEventListener('click', function () {
+      rows = rows.filter(function (x) { return x !== r; }); el.remove(); refresh();
+    });
+    rows.push(r);
+    list.appendChild(el);
+  }
+
+  function refresh() {
+    var ready = rows.filter(function (r) { return r.state === 'ready' || r.state === 'failed'; }).length;
+    go.hidden = !ready;
+    goBtn.disabled = busy;
+    goBtn.innerHTML = busy ? '<span class="pl-spin"></span> Uploading…' :
+      'Upload &amp; clean up ' + ready + '&nbsp;photo' + (ready === 1 ? '' : 's');
+  }
+
+  function setState(r, html, cls, pct) {
+    var s = r.el.querySelector('.up-state');
+    s.className = 'up-state' + (cls ? ' up-state--' + cls : '');
+    s.innerHTML = html + (pct != null ? '' : '');
+    var bar = r.el.querySelector('.up-bar');
+    if (pct == null) { if (bar) bar.remove(); return; }
+    if (!bar) { bar = document.createElement('div'); bar.className = 'up-bar'; bar.innerHTML = '<i></i>'; s.after(bar); }
+    bar.firstChild.style.width = pct + '%';
+  }
+
+  // Phones can send very large files; Cloudinary takes up to ~10 MB per image on this plan.
+  function shrinkIfHuge(file) {
+    if (file.size < 9.5e6 || !window.createImageBitmap) return Promise.resolve(file);
+    return createImageBitmap(file).then(function (bmp) {
+      var s = Math.min(1, 4032 / Math.max(bmp.width, bmp.height));
+      var c = document.createElement('canvas'); c.width = Math.round(bmp.width * s); c.height = Math.round(bmp.height * s);
+      c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+      return new Promise(function (res) { c.toBlob(function (b) { res(b || file); }, 'image/jpeg', 0.9); });
+    }, function () { return file; });
+  }
+
+  function uploadToCloudinary(sig, file, onPct) {
+    return new Promise(function (resolve, reject) {
+      var fd = new FormData();
+      fd.append('file', file);
+      fd.append('api_key', sig.api_key);
+      fd.append('timestamp', sig.timestamp);
+      fd.append('public_id', sig.public_id);
+      fd.append('signature', sig.signature);
+      var x = new XMLHttpRequest();
+      x.open('POST', 'https://api.cloudinary.com/v1_1/' + sig.cloud + '/image/upload');
+      x.upload.onprogress = function (e) { if (e.lengthComputable) onPct(Math.round(e.loaded / e.total * 100)); };
+      x.onload = function () {
+        var j = {}; try { j = JSON.parse(x.responseText); } catch (e) {}
+        if (x.status >= 200 && x.status < 300 && j.public_id) resolve(j);
+        else reject(new Error('Photo upload failed' + (j.error && j.error.message ? ': ' + j.error.message : ' (' + x.status + ')')));
+      };
+      x.onerror = function () { reject(new Error('Photo upload failed. Check your signal and try again.')); };
+      x.send(fd);
+    });
+  }
+
+  function opts(r) {
+    var el = r.el;
+    return {
+      name: el.querySelector('[name=name]').value,
+      bg: el.querySelector('[name="bg-' + r.key + '"]:checked').value,
+      clear: el.querySelector('[name=clear]').checked,
+      extra: el.querySelector('[name=extra]').value
+    };
+  }
+
+  function send(r) {
+    r.state = 'uploading'; r.el.classList.add('locked');
+    setState(r, '<span class="pl-spin"></span> Uploading…', '', 0);
+    var sig;
+    return L.call('sign').then(function (s) {
+      sig = s; return shrinkIfHuge(r.file);
+    }).then(function (file) {
+      return uploadToCloudinary(sig, file, function (p) { setState(r, '<span class="pl-spin"></span> Uploading… ' + p + '%', '', p); });
+    }).then(function (up) {
+      setState(r, '<span class="pl-spin"></span> Starting the cleanup…', '', 100);
+      return L.call('create', Object.assign({ id: sig.id, width: up.width, height: up.height }, opts(r)));
+    }).then(function () {
+      r.id = sig.id; r.state = 'processing';
+      setState(r, '<span class="pl-spin"></span> Cleaning up. This takes about two&nbsp;minutes.', '');
+    }, function (e) {
+      if (e.auth) { location.reload(); return; }
+      r.state = 'failed'; r.el.classList.remove('locked');
+      setState(r, esc(e.message) + ' Tap Upload to try&nbsp;again.', 'err');
+    });
+  }
+
+  goBtn.addEventListener('click', function () {
+    if (busy) return;
+    busy = true; refresh();
+    var todo = rows.filter(function (r) { return r.state === 'ready' || r.state === 'failed'; });
+    todo.reduce(function (p, r) { return p.then(function () { return send(r); }); }, Promise.resolve())
+      .then(function () { busy = false; refresh(); poll(); });
+  });
+
+  // Watch the photos from this session until their cleanup finishes.
+  function poll() {
+    clearTimeout(pollTimer);
+    var waiting = rows.filter(function (r) { return r.state === 'processing'; });
+    if (!waiting.length) return;
+    pollTimer = setTimeout(function () {
+      L.call('list').then(function (j) {
+        var byId = {}; j.items.forEach(function (it) { byId[it.id] = it; });
+        waiting.forEach(function (r) {
+          var it = byId[r.id]; if (!it) return;
+          if (it.status === 'review' || it.status === 'approved') {
+            r.state = 'done';
+            var t = r.el.querySelector('.up-thumb');
+            t.src = L.img(it.clean, 'f_auto,q_auto,c_fill,w_240,h_240');
+            t.classList.add('up-thumb--done');
+            t.onclick = function () { document.getElementById('lbImg').src = L.img(it.clean, 'f_auto,q_auto,w_1600'); document.getElementById('lb').showModal(); };
+            setState(r, '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> Cleaned up. <a href="/library?id=' + it.id + '">Check it in the library</a>', 'ok');
+            toast('A cleaned photo is ready');
+          } else if (it.status === 'error') {
+            r.state = 'done';
+            setState(r, 'The cleanup failed: ' + esc(it.error) + ' <a href="/library?id=' + it.id + '">Re-run it from the library</a>', 'err');
+          }
+        });
+      }).catch(function () {}).then(poll);
+    }, 10000);
+  }
+
+  document.getElementById('lb').addEventListener('click', function () { this.close(); });
+
+  L.login(function () {});
+})();
+</script>
+</body>
+</html>

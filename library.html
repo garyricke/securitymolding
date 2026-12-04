@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Part Library · Security Molding (Internal)</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="canonical" href="https://securitymolding.com/library">
+<link rel="icon" type="image/svg+xml" href="assets/logo-security-molding-21spr2026.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/brand.css">
+<link rel="stylesheet" href="css/partlib.css">
+<style>
+  .lb-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--s-4); margin-bottom: var(--s-5); }
+  .lb-head h2 { font-size: clamp(26px, 4vw, 36px); margin: 0 0 6px; }
+  .lb-head p { margin: 0; color: var(--sm-gray-80); max-width: 62ch; }
+  .lb-tools { display: flex; flex-wrap: wrap; gap: var(--s-3); align-items: center; justify-content: space-between; margin-bottom: var(--s-5);
+    position: sticky; top: 61px; z-index: 20; background: rgba(250,250,250,.95); backdrop-filter: blur(8px); padding: var(--s-3) 0; border-bottom: 1px solid var(--sm-rule); }
+  .lb-filters { display: flex; flex-wrap: wrap; gap: 6px; }
+  .lb-filters button { font: inherit; font-size: 13px; font-weight: 600; border: 1px solid var(--sm-rule); background: #fff; color: var(--sm-ink); border-radius: 999px; padding: 6px 12px; cursor: pointer; }
+  .lb-filters button[aria-pressed="true"] { background: var(--sm-black); border-color: var(--sm-black); color: #fff; }
+  .lb-filters b { font-family: var(--f-mono); font-size: 11px; margin-left: 4px; opacity: .7; }
+  .lb-search { max-width: 260px; padding: 8px 12px; font-size: 15px; }
+
+  .lb-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: var(--s-4); }
+  .pcard { position: relative; background: #fff; border: 2px solid var(--sm-rule); border-radius: var(--r-md); overflow: hidden; transition: border-color .15s, box-shadow .15s; }
+  .pcard.sel { border-color: var(--sm-red); box-shadow: 0 0 0 3px var(--sm-red-soft); }
+  .pcard__img { display: block; width: 100%; aspect-ratio: 4/3; object-fit: contain; background: #fff; cursor: pointer; border: 0; padding: 0; }
+  .pcard__img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .pcard__img--dark { background: #0A0A0A; }
+  .pcard__proc { position: absolute; inset: 0; aspect-ratio: 4/3; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+    background: rgba(255,255,255,.72); color: var(--sm-sky-deep); font-size: 13px; font-weight: 700; pointer-events: none; }
+  .pcard__proc .pl-spin { width: 22px; height: 22px; }
+  .pcard__body { padding: 10px 12px 12px; }
+  .pcard__name { font-weight: 700; font-size: 15px; margin: 0 0 6px; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pcard__name--none { color: var(--sm-muted); font-weight: 500; font-style: italic; }
+  .pcard__meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .pcard__date { font-family: var(--f-mono); font-size: 11px; color: var(--sm-muted); }
+  .pcard__pick { position: absolute; top: 10px; left: 10px; z-index: 2; display: inline-flex; align-items: center; gap: 6px; font: inherit; font-size: 12px; font-weight: 700;
+    border: 1px solid var(--sm-rule); background: rgba(255,255,255,.95); border-radius: 999px; padding: 5px 10px 5px 7px; cursor: pointer; color: var(--sm-ink); box-shadow: 0 1px 4px rgba(0,0,0,.12); }
+  .pcard__pick i { width: 16px; height: 16px; border-radius: 4px; border: 2px solid var(--sm-gray-40); display: grid; place-items: center; }
+  .pcard__pick i svg { width: 12px; height: 12px; opacity: 0; }
+  .pcard.sel .pcard__pick { background: var(--sm-red); border-color: var(--sm-red); color: #fff; }
+  .pcard.sel .pcard__pick i { border-color: #fff; background: #fff; color: var(--sm-red); }
+  .pcard.sel .pcard__pick i svg { opacity: 1; }
+  .pcard__num { font-family: var(--f-mono); }
+  .lb-empty { text-align: center; padding: var(--s-8) var(--s-4); color: var(--sm-muted); border: 2px dashed var(--sm-rule); border-radius: var(--r-md); background: #fff; }
+  .lb-empty b { display: block; color: var(--sm-ink); font-size: 18px; margin-bottom: 6px; }
+
+  /* selection bar */
+  .selbar { position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 50; display: flex; align-items: center; gap: var(--s-3);
+    background: var(--sm-black); color: #fff; border-radius: 999px; padding: 8px 8px 8px 18px; box-shadow: 0 12px 40px rgba(0,0,0,.35); max-width: calc(100% - 24px); }
+  .selbar[hidden] { display: none; }
+  .selbar__thumbs { display: flex; }
+  .selbar__thumbs img { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; border: 2px solid var(--sm-black); margin-left: -8px; background: #fff; }
+  .selbar__thumbs img:first-child { margin-left: 0; }
+  .selbar__n { font-weight: 700; font-size: 14px; white-space: nowrap; }
+  .selbar button.link { background: none; border: 0; color: rgba(255,255,255,.7); font: inherit; font-size: 13px; cursor: pointer; text-decoration: underline; }
+
+  /* dialogs */
+  dialog.dlg { border: 0; padding: 0; border-radius: var(--r-lg); width: min(1080px, 96vw); max-height: 94vh; box-shadow: 0 30px 90px rgba(0,0,0,.4); }
+  dialog.dlg--sm { width: min(560px, 96vw); }
+  dialog.dlg::backdrop { background: rgba(10,10,10,.75); }
+  .dlg__head { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); padding: var(--s-4) var(--s-5); border-bottom: 1px solid var(--sm-rule); position: sticky; top: 0; background: #fff; z-index: 2; }
+  .dlg__head h3 { margin: 0; font-size: 19px; }
+  .dlg__x { width: 36px; height: 36px; border-radius: 50%; border: 0; background: var(--sm-gray-10); cursor: pointer; display: grid; place-items: center; color: var(--sm-ink); flex: none; }
+  .dlg__x svg { width: 18px; height: 18px; }
+  .dlg__body { padding: var(--s-5); }
+  .cmp { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-3); }
+  .cmp figure { margin: 0; }
+  .cmp .box { height: min(46vh, 440px); border-radius: 8px; border: 1px solid var(--sm-rule); background: var(--sm-gray-10); display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  .cmp .box img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; cursor: zoom-in; }
+  .cmp figcaption { font-family: var(--f-mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--sm-muted); margin-top: 6px; display: flex; justify-content: space-between; gap: 8px; }
+  .vers { display: flex; flex-wrap: wrap; gap: 8px; margin-top: var(--s-3); align-items: center; }
+  .vers > span { font-size: 13px; font-weight: 600; color: var(--sm-gray-80); }
+  .vers button { padding: 0; border: 2px solid var(--sm-rule); border-radius: 8px; overflow: hidden; cursor: pointer; background: #fff; width: 64px; height: 48px; position: relative; }
+  .vers button img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .vers button[aria-pressed="true"] { border-color: var(--sm-red); }
+  .vers button b { position: absolute; right: 2px; bottom: 2px; font-family: var(--f-mono); font-size: 9px; background: rgba(10,10,10,.75); color: #fff; padding: 1px 4px; border-radius: 4px; }
+  .dgrid { display: grid; grid-template-columns: minmax(0,1.1fr) minmax(0,1fr); gap: var(--s-6); margin-top: var(--s-5); }
+  .dgrid h4 { font-size: 13px; font-family: var(--f-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--sm-muted); margin: 0 0 var(--s-3); }
+  .rerun { background: var(--sm-gray-05); border: 1px solid var(--sm-rule); border-radius: var(--r-md); padding: var(--s-4); }
+  .rerun .up-opts { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; margin-bottom: 10px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: var(--s-2); }
+  .err-box { background: var(--sm-red-soft); color: var(--sm-red-deep); border-radius: 8px; padding: 10px 12px; font-size: 14px; margin-bottom: var(--s-3); }
+  .hint { font-size: 13px; color: var(--sm-muted); margin: 6px 0 0; }
+  .linkbox { display: flex; gap: 8px; margin-top: var(--s-3); }
+  .linkbox input { font-family: var(--f-mono); font-size: 13px; }
+  .presel { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 var(--s-4); }
+  .presel figure { margin: 0; width: 72px; }
+  .presel img { width: 72px; height: 54px; object-fit: cover; border-radius: 6px; border: 1px solid var(--sm-rule); display: block; }
+  .presel figcaption { font-size: 11px; line-height: 1.25; margin-top: 3px; color: var(--sm-gray-80); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  dialog.zoom { border: 0; padding: 0; background: transparent; max-width: 96vw; }
+  dialog.zoom::backdrop { background: rgba(10,10,10,.92); }
+  dialog.zoom img { display: block; max-width: 96vw; max-height: 92vh; border-radius: 8px; }
+  @media (max-width: 760px) {
+    .dgrid { grid-template-columns: minmax(0,1fr); }
+    .cmp .box { height: 34vh; }
+    .lb-tools { top: 57px; }
+    .lb-search { max-width: none; flex: 1; }
+    .pl-bar .pl-btn span { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="pl-bar">
+  <img src="assets/logo-security-molding-21spr2026.svg" alt="">
+  <div><div class="mono">Internal</div><h1>Part Library</h1></div>
+  <div class="pl-bar__sp"></div>
+  <a class="pl-btn pl-btn--sm pl-btn--red" href="/upload" aria-label="Upload photos">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>
+    <span>Upload photos</span>
+  </a>
+</header>
+
+<main class="pl-wrap">
+  <div class="lb-head">
+    <div>
+      <h2>Every cleaned-up part, in one&nbsp;place.</h2>
+      <p>Check each new photo against the original, give it a name and approve it. Then tick the parts a prospect should see and create a presentation page to send in your&nbsp;email.</p>
+    </div>
+  </div>
+
+  <div class="lb-tools">
+    <div class="lb-filters" id="filters" role="toolbar" aria-label="Filter"></div>
+    <input class="pl-input lb-search" id="q" type="search" placeholder="Search names" aria-label="Search part names">
+  </div>
+
+  <div class="lb-grid" id="grid"><div class="lb-empty"><span class="pl-spin" style="display:inline-block"></span></div></div>
+</main>
+
+<div class="selbar" id="selbar" hidden>
+  <div class="selbar__thumbs" id="selThumbs"></div>
+  <span class="selbar__n" id="selN"></span>
+  <button class="link" type="button" id="selClear">Clear</button>
+  <button class="pl-btn pl-btn--red" type="button" id="selGo">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>
+    Create presentation&nbsp;page
+  </button>
+</div>
+
+<dialog class="dlg" id="detail" aria-labelledby="dTitle"></dialog>
+<dialog class="dlg dlg--sm" id="pres" aria-labelledby="pTitle"></dialog>
+<dialog class="zoom" id="zoom"><img alt="" id="zoomImg"></dialog>
+<div class="pl-toast" id="toast" hidden></div>
+
+<script src="js/partlib.js"></script>
+<script>
+(function () {
+  var L = window.PartLib, esc = L.esc;
+  var items = [], byId = {}, filter = 'all', query = '', picked = [], pollTimer = null;
+  var X = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+  var TICK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+  var STATUS = { review: 'Needs review', approved: 'Approved', processing: 'Cleaning up', error: 'Problem', hidden: 'Hidden' };
+  var FILTERS = [['all', 'All'], ['review', 'Needs review'], ['approved', 'Approved'], ['processing', 'Cleaning up'], ['error', 'Problems'], ['hidden', 'Hidden']];
+
+  function toast(m) { var t = document.getElementById('toast'); t.textContent = m; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(function () { t.hidden = true; }, 3000); }
+  function fail(e) { if (e.auth) location.reload(); else toast(e.message); }
+  function nameOf(it) { return it.name || 'Unnamed part'; }
+  function thumbOf(it, t) { return L.img(it.clean || it.orig, t); }
+  function dateOf(it) {
+    var d = new Date(it.createdAt); if (isNaN(d)) return '';
+    return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }).replace(' ', ' ');
+  }
+  function curVersion(it) { return (it.versions || []).filter(function (v) { return v.id === it.clean; })[0] || {}; }
+
+  function load() {
+    return L.call('list').then(function (j) {
+      items = j.items; byId = {};
+      items.forEach(function (it) { byId[it.id] = it; });
+      picked = picked.filter(function (id) { return byId[id] && byId[id].status === 'approved'; });
+      render();
+      schedulePoll();
+    }, fail);
+  }
+  function schedulePoll() {
+    clearTimeout(pollTimer);
+    if (items.some(function (it) { return it.status === 'processing'; })) pollTimer = setTimeout(load, 10000);
+  }
+  function upsert(it) {
+    var i = items.findIndex(function (x) { return x.id === it.id; });
+    if (i >= 0) items[i] = it; else items.unshift(it);
+    byId[it.id] = it;
+    if (it.status !== 'approved') picked = picked.filter(function (id) { return id !== it.id; });
+    render(); schedulePoll();
+  }
+
+  function render() {
+    var counts = {};
+    items.forEach(function (it) { counts[it.status] = (counts[it.status] || 0) + 1; });
+    counts.all = items.length - (counts.hidden || 0);
+    document.getElementById('filters').innerHTML = FILTERS.filter(function (f) {
+      return f[0] === 'all' || counts[f[0]] || filter === f[0];
+    }).map(function (f) {
+      return '<button type="button" data-f="' + f[0] + '" aria-pressed="' + (filter === f[0]) + '">' + f[1] + '<b>' + (counts[f[0]] || 0) + '</b></button>';
+    }).join('');
+
+    var q = query.toLowerCase();
+    var shown = items.filter(function (it) {
+      if (filter === 'all' ? it.status === 'hidden' : it.status !== filter) return false;
+      return !q || (it.name || '').toLowerCase().indexOf(q) >= 0 || (it.note || '').toLowerCase().indexOf(q) >= 0;
+    });
+    var grid = document.getElementById('grid');
+    if (!shown.length) {
+      grid.innerHTML = '<div class="lb-empty"><b>' + (items.length ? 'Nothing here' : 'No photos yet') + '</b>' +
+        (items.length ? 'Try another filter.' : 'Photos uploaded from <a href="/upload">/upload</a> land here.') + '</div>';
+    } else {
+      grid.innerHTML = shown.map(pcard).join('');
+    }
+    renderSel();
+  }
+
+  function pcard(it) {
+    var n = picked.indexOf(it.id), sel = n >= 0, ok = it.status === 'approved';
+    var dark = (curVersion(it).bg || it.bg) === 'black' && it.clean;
+    return '<article class="pcard' + (sel ? ' sel' : '') + '" data-id="' + it.id + '">' +
+      (ok ? '<button type="button" class="pcard__pick" data-pick="' + it.id + '" aria-pressed="' + sel + '"><i>' + TICK + '</i>' +
+        (sel ? 'Selected <span class="pcard__num">#' + (n + 1) + '</span>' : 'Select') + '</button>' : '') +
+      '<button type="button" class="pcard__img' + (dark ? ' pcard__img--dark' : '') + '" data-open="' + it.id + '" aria-label="Open ' + esc(nameOf(it)) + '">' +
+        '<img src="' + thumbOf(it, 'f_auto,q_auto,c_limit,w_520,h_390') + '" alt="" loading="lazy"></button>' +
+      (it.status === 'processing' ? '<div class="pcard__proc"><span class="pl-spin"></span>Cleaning up…</div>' : '') +
+      '<div class="pcard__body"><p class="pcard__name' + (it.name ? '' : ' pcard__name--none') + '">' + esc(nameOf(it)) + '</p>' +
+      '<div class="pcard__meta"><span class="pl-chip pl-chip--' + it.status + '">' + STATUS[it.status] + '</span><span class="pcard__date">' + dateOf(it) + '</span></div></div>' +
+    '</article>';
+  }
+
+  function renderSel() {
+    var bar = document.getElementById('selbar');
+    bar.hidden = !picked.length;
+    if (!picked.length) return;
+    document.getElementById('selN').textContent = picked.length + ' part' + (picked.length === 1 ? '' : 's') + ' selected';
+    document.getElementById('selThumbs').innerHTML = picked.slice(0, 5).map(function (id) {
+      return '<img src="' + thumbOf(byId[id], 'f_auto,q_auto,c_fill,w_80,h_80') + '" alt="">';
+    }).join('');
+  }
+
+  document.getElementById('filters').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-f]'); if (!b) return; filter = b.dataset.f; render();
+  });
+  document.getElementById('q').addEventListener('input', function () { query = this.value; render(); });
+  document.getElementById('grid').addEventListener('click', function (e) {
+    var p = e.target.closest('[data-pick]');
+    if (p) {
+      var id = p.dataset.pick, i = picked.indexOf(id);
+      if (i >= 0) picked.splice(i, 1); else picked.push(id);
+      render(); return;
+    }
+    var o = e.target.closest('[data-open]'); if (o) openDetail(o.dataset.open);
+  });
+  document.getElementById('selClear').addEventListener('click', function () { picked = []; render(); });
+  document.getElementById('selGo').addEventListener('click', openPres);
+
+  function zoom(src) { document.getElementById('zoomImg').src = src; document.getElementById('zoom').showModal(); }
+  document.getElementById('zoom').addEventListener('click', function () { this.close(); });
+
+  /* ---------------- detail ---------------- */
+  var dlg = document.getElementById('detail');
+  function openDetail(id) {
+    var it = byId[id]; if (!it) return;
+    var v = curVersion(it), vers = it.versions || [];
+    var origT = 'f_auto,q_auto,c_limit,w_1100,h_900', fullT = 'f_auto,q_auto,w_2400';
+    dlg.innerHTML =
+      '<div class="dlg__head"><div><h3 id="dTitle">' + esc(nameOf(it)) + '</h3></div>' +
+        '<div style="display:flex;gap:10px;align-items:center"><span class="pl-chip pl-chip--' + it.status + '">' + STATUS[it.status] + '</span>' +
+        '<button class="dlg__x" type="button" data-close aria-label="Close">' + X + '</button></div></div>' +
+      '<div class="dlg__body">' +
+        (it.status === 'error' ? '<div class="err-box"><b>The cleanup failed.</b> ' + esc(it.error || '') + ' Use Re-run below.</div>' : '') +
+        '<div class="cmp">' +
+          '<figure><div class="box">' + (it.orig ? '<img src="' + L.img(it.orig, origT) + '" data-zoom="' + L.img(it.orig, fullT) + '" alt="Original photo">' : '<span class="hint">No original on file</span>') + '</div><figcaption><span>Original</span></figcaption></figure>' +
+          '<figure><div class="box"' + (v.bg === 'black' ? ' style="background:#0A0A0A"' : '') + '>' +
+            (it.status === 'processing' ? '<span class="pl-chip pl-chip--processing"><span class="pl-spin"></span> Cleaning up…</span>' :
+              it.clean ? '<img src="' + L.img(it.clean, origT) + '" data-zoom="' + L.img(it.clean, fullT) + '" alt="Cleaned photo">' : '<span class="hint">No cleaned version yet</span>') +
+          '</div><figcaption><span>Cleaned' + (vers.length > 1 ? ' · version ' + (vers.indexOf(v) + 1) + ' of ' + vers.length : '') + '</span><span>Tap to zoom</span></figcaption></figure>' +
+        '</div>' +
+        (vers.length > 1 ? '<div class="vers"><span>Versions</span>' + vers.map(function (x, i) {
+          return '<button type="button" data-ver="' + esc(x.id) + '" aria-pressed="' + (x.id === it.clean) + '" title="Use version ' + (i + 1) + '"><img src="' + L.img(x.id, 'f_auto,q_auto,c_fill,w_128,h_96') + '" alt=""><b>v' + (i + 1) + '</b></button>';
+        }).join('') + '</div>' : '') +
+        '<div class="dgrid">' +
+          '<div>' +
+            '<h4>Details</h4>' +
+            '<label class="pl-field"><span>Part name</span><input class="pl-input" id="dName" maxlength="80" value="' + esc(it.name) + '" placeholder="e.g. Six-lobe knob"></label>' +
+            '<label class="pl-field"><span>Caption on presentation pages <small>(optional)</small></span><textarea class="pl-input" id="dNote" maxlength="400" placeholder="e.g. Glass-filled nylon, 8.914&quot; slot held to ±0.005&quot;">' + esc(it.note) + '</textarea></label>' +
+            '<div class="actions">' +
+              '<button class="pl-btn pl-btn--dark" type="button" id="dSave">Save</button>' +
+              (it.clean && it.status !== 'approved' ? '<button class="pl-btn pl-btn--red" type="button" data-status="approved">' + TICK.replace('<svg', '<svg width="16" height="16"') + ' Save &amp; approve</button>' : '') +
+              (it.status === 'approved' ? '<button class="pl-btn" type="button" data-status="review">Move back to review</button>' : '') +
+              (it.status !== 'hidden' ? '<button class="pl-btn" type="button" data-status="hidden">Hide</button>' : '<button class="pl-btn" type="button" data-status="review">Unhide</button>') +
+            '</div>' +
+            '<p class="hint">Only approved parts can go on a presentation page. Check the cleaned photo for anything the AI invented, such as stamps, text, extra holes or dots, before&nbsp;approving.</p>' +
+          '</div>' +
+          (it.orig ? '<div class="rerun">' +
+            '<h4>Re-run the cleanup</h4>' +
+            '<div class="up-opts"><span style="font-size:13px;font-weight:600">Background</span><div class="pl-seg" role="radiogroup" aria-label="Background">' +
+              '<label><input type="radio" name="rbg" value="white"' + (it.bg !== 'black' ? ' checked' : '') + '><span>White</span></label>' +
+              '<label><input type="radio" name="rbg" value="black"' + (it.bg === 'black' ? ' checked' : '') + '><span>Black</span></label></div>' +
+              '<label class="pl-check"><input type="checkbox" id="rClear"' + (it.clear ? ' checked' : '') + '> Clear part</label></div>' +
+            '<label class="pl-field"><span>Notes for the AI <small>(what to fix this time)</small></span><textarea class="pl-input" id="rExtra" maxlength="600" placeholder="e.g. The part came out too light. Keep the calipers.">' + esc(it.extra) + '</textarea></label>' +
+            '<button class="pl-btn" type="button" id="rGo"' + (it.status === 'processing' ? ' disabled' : '') + '>Re-run cleanup</button>' +
+            '<p class="hint">Makes a new version and keeps the old ones. About two minutes.</p>' +
+          '</div>' : '') +
+        '</div>' +
+      '</div>';
+    if (!dlg.open) dlg.showModal();
+    try { history.replaceState(null, '', '?id=' + it.id); } catch (e) {}
+
+    function fields() { return { id: it.id, name: dlg.querySelector('#dName').value, note: dlg.querySelector('#dNote').value }; }
+    dlg.querySelector('#dSave').onclick = function () {
+      var b = this; b.disabled = true;
+      L.call('update', fields()).then(function (j) { upsert(j.item); openDetail(it.id); toast('Saved'); }, function (e) { b.disabled = false; fail(e); });
+    };
+    [].forEach.call(dlg.querySelectorAll('[data-status]'), function (b) {
+      b.onclick = function () {
+        b.disabled = true;
+        L.call('update', Object.assign(fields(), { status: b.dataset.status })).then(function (j) {
+          upsert(j.item); toast(b.dataset.status === 'approved' ? 'Approved. It can go on presentation pages now.' : 'Saved');
+          if (b.dataset.status === 'hidden' || b.dataset.status === 'approved') dlg.close(); else openDetail(it.id);
+        }, function (e) { b.disabled = false; fail(e); });
+      };
+    });
+    [].forEach.call(dlg.querySelectorAll('[data-ver]'), function (b) {
+      b.onclick = function () { L.call('update', { id: it.id, clean: b.dataset.ver }).then(function (j) { upsert(j.item); openDetail(it.id); }, fail); };
+    });
+    [].forEach.call(dlg.querySelectorAll('[data-zoom]'), function (im) { im.onclick = function () { zoom(im.dataset.zoom); }; });
+    var rGo = dlg.querySelector('#rGo');
+    if (rGo) rGo.onclick = function () {
+      rGo.disabled = true; rGo.innerHTML = '<span class="pl-spin"></span> Starting…';
+      L.call('rerun', { id: it.id, bg: dlg.querySelector('[name=rbg]:checked').value, clear: dlg.querySelector('#rClear').checked, extra: dlg.querySelector('#rExtra').value })
+        .then(function (j) { upsert(j.item); openDetail(it.id); toast('Cleanup started. It will show up here in about two minutes.'); },
+          function (e) { rGo.disabled = false; rGo.textContent = 'Re-run cleanup'; fail(e); });
+    };
+  }
+  dlg.addEventListener('click', function (e) { if (e.target === dlg || e.target.closest('[data-close]')) dlg.close(); });
+  dlg.addEventListener('close', function () { try { history.replaceState(null, '', location.pathname); } catch (e) {} });
+
+  /* ---------------- presentation link ---------------- */
+  var pres = document.getElementById('pres');
+  var PREF = 'sm_pres_prefs';
+  function openPres() {
+    var prefs = {}; try { prefs = JSON.parse(localStorage.getItem(PREF) || '{}'); } catch (e) {}
+    pres.innerHTML =
+      '<div class="dlg__head"><h3 id="pTitle">Presentation page</h3><button class="dlg__x" type="button" data-close aria-label="Close">' + X + '</button></div>' +
+      '<div class="dlg__body">' +
+        '<div class="presel">' + picked.map(function (id) {
+          var it = byId[id]; return '<figure><img src="' + thumbOf(it, 'f_auto,q_auto,c_fill,w_144,h_108') + '" alt=""><figcaption>' + esc(nameOf(it)) + '</figcaption></figure>';
+        }).join('') + '</div>' +
+        '<label class="pl-field"><span>Prepared for <small>(company or person, optional)</small></span><input class="pl-input" id="pFor" maxlength="60" placeholder="e.g. Acme Windows"></label>' +
+        '<label class="pl-field"><span>Headline <small>(optional)</small></span><input class="pl-input" id="pT" maxlength="90" placeholder="A few parts from our presses"></label>' +
+        '<label class="pl-field"><span>Contact shown on the page</span><select class="pl-input" id="pFrom">' +
+          '<option value="julian">Julian Ricke · Customer Service</option><option value="jeannie">Jeannie Ricke · President</option><option value="">Shop main line only</option></select></label>' +
+        '<div class="linkbox"><input class="pl-input" id="pUrl" readonly aria-label="Presentation link"><button class="pl-btn pl-btn--red" type="button" id="pCopy">Copy link</button></div>' +
+        '<div class="actions" style="margin-top:12px"><a class="pl-btn" id="pOpen" target="_blank" rel="noopener">Preview the page</a></div>' +
+        '<p class="hint">Paste the link into your email. The page shows the parts in the order you picked them. Renaming or re-captioning a part later updates every link that uses&nbsp;it.</p>' +
+      '</div>';
+    var f = pres.querySelector('#pFrom'); if (prefs.from != null) f.value = prefs.from;
+    function build() {
+      var p = new URLSearchParams();
+      var v = pres.querySelector('#pFor').value.trim(); if (v) p.set('for', v);
+      var t = pres.querySelector('#pT').value.trim(); if (t) p.set('t', t);
+      if (f.value) p.set('from', f.value);
+      p.set('p', picked.join('-'));
+      var url = location.origin + '/samples?' + p.toString().replace(/%2C/g, ',');
+      pres.querySelector('#pUrl').value = url;
+      pres.querySelector('#pOpen').href = url;
+      try { localStorage.setItem(PREF, JSON.stringify({ from: f.value })); } catch (e) {}
+    }
+    pres.oninput = build; f.onchange = build; build();
+    pres.querySelector('#pCopy').onclick = function () {
+      var u = pres.querySelector('#pUrl');
+      (navigator.clipboard ? navigator.clipboard.writeText(u.value) : Promise.reject()).then(function () { toast('Link copied'); },
+        function () { u.select(); document.execCommand('copy'); toast('Link copied'); });
+    };
+    pres.showModal();
+    setTimeout(function () { pres.querySelector('#pFor').focus(); }, 30);
+  }
+  pres.addEventListener('click', function (e) { if (e.target === pres || e.target.closest('[data-close]')) pres.close(); });
+
+  L.login(function () {
+    load().then(function () {
+      var id = new URLSearchParams(location.search).get('id');
+      if (id && byId[id]) openDetail(id);
+    });
+  });
+})();
+</script>
+</body>
+</html>

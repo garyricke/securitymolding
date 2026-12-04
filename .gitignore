@@ -14,3 +14,9 @@ assets/*.m4a
 
 # Customer CAD / quote working files — not for the public repo
 quotes/
+
+# Netlify Functions dependencies and local CLI state
+node_modules/
+.netlify/
+._*
+assets/parts-pics/

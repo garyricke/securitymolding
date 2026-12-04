@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Parts from Security Molding</title>
+<!-- Public on purpose (no site gate): Security Molding emails these links to prospects.
+     Built entirely from the URL:  /samples?for=Acme&t=Headline&from=julian&p=id1-id2-id3
+     Part names, captions and photos come from /api/samples (approved parts only). -->
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Custom plastic injection molded parts from Security Molding, a family-run molder in Addison, Illinois, since 1972.">
+<meta property="og:title" content="Parts from Security Molding">
+<meta property="og:description" content="A few parts from our presses. Family-run custom plastic injection molding since 1972.">
+<meta property="og:image" content="https://res.cloudinary.com/dsbllwpbh/image/upload/f_jpg,q_auto,c_fill,w_1200,h_630,g_auto/securitymolding/parts/IMG_0617_openai_black">
+<meta property="og:type" content="website">
+<link rel="canonical" href="https://securitymolding.com/samples">
+<link rel="icon" type="image/svg+xml" href="assets/logo-security-molding-21spr2026.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://res.cloudinary.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/brand.css">
+<style>
+  h1, h2, h3 { text-wrap: balance; }
+  p, li, figcaption { text-wrap: pretty; }
+  body { background: #fff; }
+  .sp-top { border-bottom: 1px solid var(--sm-rule); }
+  .sp-top__in { max-width: 1240px; margin: 0 auto; padding: 14px var(--s-5); display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); }
+  .sp-brand { display: flex; align-items: center; gap: 12px; border: 0; color: var(--sm-ink); }
+  .sp-brand img { width: 40px; height: 40px; }
+  .sp-brand span { font-weight: 800; font-size: 17px; letter-spacing: -.01em; }
+  .sp-brand span b { color: var(--sm-red); }
+  .sp-call { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--sm-rule); border-radius: 999px; padding: 8px 14px; font-weight: 700; font-size: 14px; color: var(--sm-ink); white-space: nowrap; }
+  .sp-call:hover { border-color: var(--sm-red); color: var(--sm-red); }
+  .sp-call svg { width: 18px; height: 18px; color: var(--sm-red); }
+
+  .sp-hero { position: relative; overflow: hidden; background: var(--sm-black); color: #fff; }
+  .sp-hero::before { content: ''; position: absolute; inset: 0; pointer-events: none;
+    background-image: linear-gradient(rgba(193,0,0,.09) 1px, transparent 1px), linear-gradient(90deg, rgba(193,0,0,.09) 1px, transparent 1px); background-size: 44px 44px;
+    mask-image: linear-gradient(90deg, #000 30%, transparent 95%); -webkit-mask-image: linear-gradient(90deg, #000 30%, transparent 95%); }
+  .sp-hero__in { position: relative; max-width: 1240px; margin: 0 auto; padding: clamp(48px, 8vw, 96px) var(--s-5) clamp(40px, 6vw, 72px); }
+  .sp-eyebrow { font-family: var(--f-mono); font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: #ff8a8a; margin: 0 0 var(--s-4); }
+  .sp-eyebrow b { color: #fff; font-weight: 700; }
+  .sp-hero h1 { color: #fff; font-size: clamp(34px, 6vw, 64px); line-height: 1.04; letter-spacing: -.025em; margin: 0 0 var(--s-4); max-width: 18ch; }
+  .sp-hero p { color: rgba(255,255,255,.72); font-size: clamp(16px, 2vw, 19px); max-width: 56ch; margin: 0; }
+  .sp-count { display: inline-flex; gap: 8px; align-items: center; margin-top: var(--s-5); font-family: var(--f-mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: rgba(255,255,255,.6); }
+  .sp-count i { width: 28px; height: 2px; background: var(--sm-red); display: block; }
+
+  .sp-main { max-width: 1240px; margin: 0 auto; padding: clamp(32px, 5vw, 64px) var(--s-5); }
+  .sp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr)); gap: clamp(20px, 3vw, 36px); align-items: start; }
+  .sp-grid--one { grid-template-columns: minmax(0, 920px); justify-content: center; }
+  .sp-grid--two { grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); }
+  .part { margin: 0; }
+  .part__btn { display: block; width: 100%; padding: 0; border: 1px solid var(--sm-rule); border-radius: var(--r-md); overflow: hidden; background: #F4F4F4; cursor: zoom-in; position: relative; }
+  .part__btn--dark { background: #0A0A0A; border-color: #0A0A0A; }
+  .part__btn img { display: block; width: 100%; height: auto; transition: transform .5s cubic-bezier(.2,.7,.2,1); }
+  .part__btn:hover img { transform: scale(1.025); }
+  .part__btn:focus-visible { outline: 3px solid var(--sm-red); outline-offset: 3px; }
+  .part__zoom { position: absolute; right: 12px; bottom: 12px; width: 36px; height: 36px; border-radius: 50%; background: rgba(255,255,255,.92); color: var(--sm-ink); display: grid; place-items: center; box-shadow: 0 2px 8px rgba(0,0,0,.18); opacity: 0; transition: opacity .2s; }
+  .part__btn:hover .part__zoom, .part__btn:focus-visible .part__zoom { opacity: 1; }
+  .part__zoom svg { width: 18px; height: 18px; }
+  .part figcaption { display: grid; grid-template-columns: auto minmax(0,1fr); gap: 4px 14px; padding: 14px 2px 0; }
+  .part__n { font-family: var(--f-mono); font-size: 12px; font-weight: 700; color: var(--sm-red); padding-top: 4px; }
+  .part__name { font-size: 19px; font-weight: 700; letter-spacing: -.01em; margin: 0; line-height: 1.3; }
+  .part__note { grid-column: 2; font-size: 15px; color: var(--sm-gray-80); margin: 0; }
+  .sp-skel { aspect-ratio: 3/2; border-radius: var(--r-md); background: linear-gradient(90deg, #f2f3f5 0%, #fafafa 50%, #f2f3f5 100%); background-size: 200% 100%; animation: sk 1.4s ease-in-out infinite; }
+  @keyframes sk { to { background-position: -200% 0; } }
+  @media (prefers-reduced-motion: reduce) { .sp-skel { animation: none; } .part__btn img { transition: none; } }
+  .sp-msg { text-align: center; padding: var(--s-8) var(--s-4); border: 2px dashed var(--sm-rule); border-radius: var(--r-md); color: var(--sm-gray-80); }
+  .sp-msg b { display: block; font-size: 20px; color: var(--sm-ink); margin-bottom: 6px; }
+
+  .sp-contact { background: var(--sm-gray-05); border-top: 1px solid var(--sm-rule); }
+  .sp-contact__in { max-width: 1240px; margin: 0 auto; padding: clamp(40px, 6vw, 72px) var(--s-5); display: grid; grid-template-columns: minmax(0,1.2fr) minmax(0,1fr); gap: var(--s-7); align-items: center; }
+  .sp-contact h2 { font-size: clamp(26px, 4vw, 38px); letter-spacing: -.02em; margin: 0 0 var(--s-3); }
+  .sp-contact p { color: var(--sm-gray-80); font-size: 17px; margin: 0; }
+  .sp-quote { font-weight: 800; color: var(--sm-red); }
+  .sp-card { background: #fff; border: 1px solid var(--sm-rule); border-left: 4px solid var(--sm-red); border-radius: var(--r-md); padding: var(--s-5) var(--s-6); }
+  .sp-card__name { font-size: 20px; font-weight: 800; margin: 0; }
+  .sp-card__title { font-family: var(--f-mono); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--sm-muted); margin: 2px 0 var(--s-4); }
+  .sp-card a { display: flex; align-items: center; gap: 10px; border: 0; color: var(--sm-ink); font-weight: 600; font-size: 16px; padding: 6px 0; }
+  .sp-card a:hover { color: var(--sm-red); }
+  .sp-card a svg { width: 20px; height: 20px; color: var(--sm-red); flex: none; }
+  .sp-foot { background: var(--sm-black); color: rgba(255,255,255,.6); font-size: 13px; }
+  .sp-foot__in { max-width: 1240px; margin: 0 auto; padding: var(--s-5); display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s-3); }
+
+  dialog.sp-lb { border: 0; padding: 0; background: transparent; width: 100vw; height: 100vh; max-width: none; max-height: none; }
+  dialog.sp-lb::backdrop { background: rgba(10,10,10,.94); }
+  .sp-lb__stage { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 56px 64px 24px; }
+  .sp-lb__stage img { max-width: 100%; max-height: calc(100vh - 140px); object-fit: contain; border-radius: 8px; display: block; }
+  .sp-lb__cap { color: #fff; text-align: center; margin-top: 14px; font-size: 16px; font-weight: 700; }
+  .sp-lb__cap small { display: block; font-weight: 400; color: rgba(255,255,255,.65); font-size: 14px; margin-top: 2px; }
+  .sp-lb button { position: absolute; width: 48px; height: 48px; border-radius: 50%; border: 0; background: rgba(255,255,255,.12); color: #fff; cursor: pointer; display: grid; place-items: center; }
+  .sp-lb button:hover { background: rgba(255,255,255,.24); }
+  .sp-lb button svg { width: 24px; height: 24px; }
+  .sp-lb__x { top: 16px; right: 16px; }
+  .sp-lb__prev { left: 12px; top: 50%; margin-top: -24px; }
+  .sp-lb__next { right: 12px; top: 50%; margin-top: -24px; }
+  @media (max-width: 760px) {
+    .sp-contact__in { grid-template-columns: minmax(0,1fr); gap: var(--s-5); }
+    .sp-call span { display: none; }
+    .sp-lb__stage { padding: 64px 8px 16px; }
+    .sp-lb__prev, .sp-lb__next { top: auto; bottom: 16px; margin-top: 0; }
+  }
+</style>
+</head>
+<body>
+
+<header class="sp-top">
+  <div class="sp-top__in">
+    <span class="sp-brand"><img src="assets/logo-security-molding-21spr2026.svg" alt=""><span>Security <b>Molding</b></span></span>
+    <a class="sp-call" href="tel:+16305438607" aria-label="Call (630) 543-8607">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>
+      <span>(630)&nbsp;543-8607</span>
+    </a>
+  </div>
+</header>
+
+<section class="sp-hero">
+  <div class="sp-hero__in">
+    <p class="sp-eyebrow" id="eyebrow">Security Molding · Addison,&nbsp;Illinois</p>
+    <h1 id="headline">A few parts from our&nbsp;presses.</h1>
+    <p>Family-run custom plastic injection molding and assemblies since&nbsp;1972. Every part on this page was molded in our shop in Addison,&nbsp;Illinois.</p>
+    <div class="sp-count" id="count" hidden><i></i><span></span></div>
+  </div>
+</section>
+
+<main class="sp-main">
+  <div class="sp-grid" id="grid" aria-live="polite">
+    <div class="sp-skel"></div><div class="sp-skel"></div><div class="sp-skel"></div>
+  </div>
+</main>
+
+<section class="sp-contact">
+  <div class="sp-contact__in">
+    <div>
+      <h2>Questions about these&nbsp;parts?</h2>
+      <p>Call or email and you'll reach a real person who knows how your part runs. <span class="sp-quote">We'll take care of&nbsp;it.</span></p>
+    </div>
+    <div class="sp-card" id="card"></div>
+  </div>
+</section>
+
+<footer class="sp-foot">
+  <div class="sp-foot__in">
+    <span>Security Molding · 255 Factory Road, Addison, IL&nbsp;60101</span>
+    <span>© <span id="yr">2026</span> Security Molding</span>
+  </div>
+</footer>
+
+<dialog class="sp-lb" id="lb" aria-label="Part photo">
+  <div class="sp-lb__stage"><img id="lbImg" alt=""><div class="sp-lb__cap" id="lbCap"></div></div>
+  <button class="sp-lb__x" type="button" data-act="close" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  <button class="sp-lb__prev" type="button" data-act="prev" aria-label="Previous part"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+  <button class="sp-lb__next" type="button" data-act="next" aria-label="Next part"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+</dialog>
+
+<script>
+(function () {
+  var SHOP = { phone: '(630) 543-8607', tel: '+16305438607', email: 'jeannie@securitymolding.com' };
+  // Phones are the shop main line until Jeannie and Julian send cell numbers (same as js/bio.js).
+  var PEOPLE = {
+    julian: { name: 'Julian Ricke', title: 'Customer Service', email: 'julian@securitymolding.com', phone: SHOP.phone, tel: SHOP.tel },
+    jeannie: { name: 'Jeannie Ricke', title: 'President', email: 'jeannie@securitymolding.com', phone: SHOP.phone, tel: SHOP.tel }
+  };
+  var ICON_MAIL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>';
+  var ICON_PHONE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>';
+  var ZOOM = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>';
+
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  // No widows: bind the last two words of short dynamic lines.
+  function nb(s) { s = esc(s).trim(); var i = s.lastIndexOf(' '); return i > 0 && s.length - i <= 14 ? s.slice(0, i) + '&nbsp;' + s.slice(i + 1) : s; }
+
+  var q = new URLSearchParams(location.search);
+  var who = (q.get('for') || '').trim().slice(0, 60);
+  var head = (q.get('t') || '').trim().slice(0, 90);
+  var from = PEOPLE[(q.get('from') || '').toLowerCase()];
+  var ids = (q.get('p') || q.get('ids') || '').split(/[-,.\s]+/).filter(function (s) { return /^[a-z0-9]{3,20}$/.test(s); });
+
+  var d = new Date();
+  var M = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  document.getElementById('yr').textContent = d.getFullYear();
+  if (who) {
+    document.getElementById('eyebrow').innerHTML = 'Prepared for <b>' + nb(who) + '</b>';
+    document.title = 'Parts for ' + who + ' · Security Molding';
+  }
+  if (head) document.getElementById('headline').innerHTML = nb(head);
+
+  var c = from || { name: 'Security Molding', title: 'Addison, Illinois', email: SHOP.email, phone: SHOP.phone, tel: SHOP.tel };
+  var subj = encodeURIComponent('Parts' + (who ? ' for ' + who : '') + ': ' + location.href);
+  document.getElementById('card').innerHTML =
+    '<p class="sp-card__name">' + esc(c.name) + '</p><p class="sp-card__title">' + esc(c.title) + '</p>' +
+    '<a href="mailto:' + c.email + '?subject=' + subj + '">' + ICON_MAIL + esc(c.email) + '</a>' +
+    '<a href="tel:' + c.tel + '">' + ICON_PHONE + c.phone.replace(' ', '&nbsp;') + '</a>';
+
+  var parts = [], grid = document.getElementById('grid');
+  function msg(t, body) {
+    grid.className = 'sp-grid sp-grid--one';
+    grid.innerHTML = '<div class="sp-msg"><b>' + t + '</b>' + body + '</div>';
+  }
+  function src(p, w) { return 'https://res.cloudinary.com/' + window.__cloud + '/image/upload/f_auto,q_auto,w_' + w + '/' + p.img; }
+
+  if (!ids.length) {
+    msg('No parts on this link', 'Please reply to the email it came in, or call ' + SHOP.phone.replace(' ', '&nbsp;') + '.');
+    return;
+  }
+
+  fetch('/api/samples?ids=' + ids.join(',')).then(function (r) {
+    if (!r.ok) throw new Error(r.status); return r.json();
+  }).then(function (j) {
+    window.__cloud = j.cloud;
+    var map = {}; j.parts.forEach(function (p) { map[p.id] = p; });
+    parts = ids.map(function (id) { return map[id]; }).filter(Boolean);
+    if (!parts.length) { msg('These parts are no longer available', 'Please call ' + SHOP.phone.replace(' ', '&nbsp;') + ' and we\'ll send them&nbsp;again.'); return; }
+    var cnt = document.getElementById('count');
+    cnt.hidden = false; cnt.querySelector('span').innerHTML = parts.length + '&nbsp;part' + (parts.length === 1 ? '' : 's');
+    grid.className = 'sp-grid' + (parts.length === 1 ? ' sp-grid--one' : parts.length === 2 || parts.length === 4 ? ' sp-grid--two' : '');
+    var big = parts.length <= 2;
+    grid.innerHTML = parts.map(function (p, i) {
+      var ar = p.w && p.h ? ' style="aspect-ratio:' + p.w + '/' + p.h + '"' : '';
+      var widths = big ? [700, 1000, 1400, 1900] : [480, 720, 1000, 1300];
+      return '<figure class="part">' +
+        '<button type="button" class="part__btn' + (p.bg === 'black' ? ' part__btn--dark' : '') + '" data-i="' + i + '" aria-label="Enlarge ' + esc(p.name || 'part ' + (i + 1)) + '">' +
+          '<img' + ar + ' src="' + src(p, widths[1]) + '" srcset="' + widths.map(function (w) { return src(p, w) + ' ' + w + 'w'; }).join(', ') + '" sizes="' +
+          (big ? '(max-width: 960px) 100vw, 920px' : '(max-width: 800px) 100vw, (max-width: 1240px) 50vw, 400px') + '" alt="' + esc(p.name || 'Molded plastic part') + '"' + (i > 2 ? ' loading="lazy"' : '') + '>' +
+          '<span class="part__zoom">' + ZOOM + '</span></button>' +
+        '<figcaption><span class="part__n">' + String(i + 1).padStart(2, '0') + '</span>' +
+          '<p class="part__name">' + (p.name ? nb(p.name) : 'Part ' + (i + 1)) + '</p>' +
+          (p.note ? '<p class="part__note">' + nb(p.note) + '</p>' : '') +
+        '</figcaption></figure>';
+    }).join('');
+  }).catch(function () {
+    msg('We couldn\'t load these parts', 'Please refresh the page, or call ' + SHOP.phone.replace(' ', '&nbsp;') + '.');
+  });
+
+  /* lightbox */
+  var lb = document.getElementById('lb'), cur = 0;
+  function show(i) {
+    cur = (i + parts.length) % parts.length; var p = parts[cur];
+    document.getElementById('lbImg').src = src(p, 2400);
+    document.getElementById('lbImg').alt = p.name || 'Molded plastic part';
+    document.getElementById('lbCap').innerHTML = esc(p.name || 'Part ' + (cur + 1)) + (p.note ? '<small>' + esc(p.note) + '</small>' : '');
+    var multi = parts.length > 1;
+    lb.querySelector('.sp-lb__prev').hidden = !multi; lb.querySelector('.sp-lb__next').hidden = !multi;
+  }
+  grid.addEventListener('click', function (e) { var b = e.target.closest('[data-i]'); if (!b) return; show(+b.dataset.i); lb.showModal(); });
+  lb.addEventListener('click', function (e) {
+    var a = e.target.closest('[data-act]');
+    if (a) { if (a.dataset.act === 'close') lb.close(); else show(cur + (a.dataset.act === 'next' ? 1 : -1)); return; }
+    if (e.target.tagName !== 'IMG') lb.close();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (!lb.open) return;
+    if (e.key === 'ArrowRight') show(cur + 1); else if (e.key === 'ArrowLeft') show(cur - 1);
+  });
+})();
+</script>
+</body>
+</html>

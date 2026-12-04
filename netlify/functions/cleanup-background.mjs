@@ -1,0 +1,167 @@
+/* Background function (runs up to 15 min): AI cleanup of one light-box part photo.
+   Started by /api/library. Same recipe Gary approved on 2026-11-24
+   (gpt-image-1.5 stopped accepting edits on this account by 2026-12-04, so it falls back to gpt-image-2)
+   (tools/photo-cleanup/bin/cleanup.py + colormatch.py):
+     gpt-image-1.5 /images/edits, quality high, input_fidelity high,
+     size matched to orientation, input = original as JPG ~2048px,
+     then a Lab colour match of the part back to the original (opaque parts only).
+   Result -> Cloudinary securitymolding/library/<id>_v<n>, item status -> "review". */
+import sharp from 'sharp';
+import { passwordOk, cloudinary, cloudinaryUpload, getItem, putItem } from '../lib/shared.mjs';
+
+const BASE_PROMPT = `This is a product photo of a single injection-molded plastic part, shot in a white light box. Retouch it into a flawless catalog photo of the SAME part.
+
+Keep exactly the same: part geometry, every hole and its position and size, the molded texture/grain, color, camera angle, framing, lighting direction and soft shadow. Do not add, remove, move or reshape any feature. Do not add text or logos. Keep any intentional molded features (ribs, bosses, keys/notches that are clearly part of the design).
+
+Remove only defects:
+- flash: thin excess plastic or burrs on edges, hole edges and parting lines (make edges and hole edges clean and crisp)
+- splay, silver streaks, flow lines, weld/knit lines, sink marks, gloss variation and scuffs on the surface
+- ejector pin marks that are raised or sunken: make them perfectly flush with the surrounding surface, but keep the pin marks faintly visible as flat circular witness marks
+- dust, lint, fingerprints, dirt and specks on the part and on the background
+Make the background a clean, even, seamless white-to-light-grey sweep with no dirt or seams. Photorealistic, sharp, natural.`;
+
+const WHITE_BG = 'Make the background a clean, even, seamless white-to-light-grey sweep with no dirt or seams.';
+const BLACK_BG = 'Make the background a smooth, solid, pure black with no texture, seams, floor glow or cast shadow.';
+
+function buildPrompt(item) {
+  let p = BASE_PROMPT;
+  if (item.bg === 'black') p = p.replace(WHITE_BG, BLACK_BG);
+  p += '\n\nColor: keep the part exactly as dark and as saturated as in the original photo. Brighten only the background, never the part.';
+  p += '\nSmall round dots on the part faces are ejector pins: render them flat and flush as faint round witness marks, never as holes. Do not add any circles or dots.';
+  if (item.clear) p += `\nThis part is clear, transparent plastic: the ${item.bg === 'black' ? 'black' : 'white'} background must show through it. Keep it transparent. No floor, reflection or cast shadow.`;
+  if (item.extra) p += '\n\nAlso: ' + item.extra;
+  return p;
+}
+
+async function openaiEdit(jpg, size, prompt) {
+  let last;
+  for (const model of ['gpt-image-1.5', 'gpt-image-2']) {
+    const fd = new FormData();
+    fd.append('model', model);
+    fd.append('prompt', prompt);
+    fd.append('size', size);
+    fd.append('quality', 'high');
+    fd.append('n', '1');
+    if (model === 'gpt-image-1.5') fd.append('input_fidelity', 'high'); // gpt-image-2 always keeps high fidelity and rejects the flag
+    fd.append('image[]', new Blob([jpg], { type: 'image/jpeg' }), 'part.jpg');
+    const r = await fetch('https://api.openai.com/v1/images/edits', {
+      method: 'POST', headers: { Authorization: 'Bearer ' + process.env.OPENAI_API_KEY }, body: fd,
+    });
+    const j = await r.json().catch(() => ({}));
+    if (r.ok && j.data?.[0]?.b64_json) return { png: Buffer.from(j.data[0].b64_json, 'base64'), model };
+    last = `${model}: ${j.error?.message || 'HTTP ' + r.status}`;
+    console.error(last);
+  }
+  throw new Error('OpenAI edit failed. ' + last);
+}
+
+/* ---------- colour match (port of tools/photo-cleanup/bin/colormatch.py) ---------- */
+const M = [[0.4124, 0.3576, 0.1805], [0.2126, 0.7152, 0.0722], [0.0193, 0.1192, 0.9505]];
+const W = [0.9505, 1, 1.089];
+const Mi = (() => { // inverse of M
+  const [a, b, c] = M[0], [d, e, f] = M[1], [g, h, i] = M[2];
+  const A = e * i - f * h, B = -(d * i - f * g), C = d * h - e * g, det = a * A + b * B + c * C;
+  return [[A, -(b * i - c * h), b * f - c * e], [B, a * i - c * g, -(a * f - c * d)], [C, -(a * h - b * g), a * e - b * d]].map((r) => r.map((v) => v / det));
+})();
+const lin = (v) => (v > 0.04045 ? ((v + 0.055) / 1.055) ** 2.4 : v / 12.92);
+const fl = (t) => (t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116);
+function toLab(r, g, b) {
+  r = lin(r / 255); g = lin(g / 255); b = lin(b / 255);
+  const x = fl((M[0][0] * r + M[0][1] * g + M[0][2] * b) / W[0]);
+  const y = fl((M[1][0] * r + M[1][1] * g + M[1][2] * b) / W[1]);
+  const z = fl((M[2][0] * r + M[2][1] * g + M[2][2] * b) / W[2]);
+  return [116 * y - 16, 500 * (x - y), 200 * (y - z)];
+}
+function fromLab(L, A, B) {
+  const fy = (L + 16) / 116, fx = fy + A / 500, fz = fy - B / 200;
+  const inv = (f) => (f > 0.2069 ? f ** 3 : (f - 16 / 116) / 7.787);
+  const X = inv(fx) * W[0], Y = inv(fy) * W[1], Z = inv(fz) * W[2];
+  return [0, 1, 2].map((k) => {
+    const c = Mi[k][0] * X + Mi[k][1] * Y + Mi[k][2] * Z;
+    const s = c > 0.0031308 ? 1.055 * Math.max(c, 0) ** (1 / 2.4) - 0.055 : 12.92 * c;
+    return Math.min(255, Math.max(0, s * 255));
+  });
+}
+function labImage(raw) {
+  const n = raw.length / 3, lab = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) lab.set(toLab(raw[i * 3], raw[i * 3 + 1], raw[i * 3 + 2]), i * 3);
+  return lab;
+}
+function partMask(lab) { // coloured, or clearly darker than the background sweep
+  const n = lab.length / 3, hist = new Uint32Array(101);
+  for (let i = 0; i < n; i++) hist[Math.max(0, Math.min(100, Math.round(lab[i * 3])))]++;
+  let acc = 0, p90 = 100;
+  for (let v = 0; v <= 100; v++) { acc += hist[v]; if (acc >= n * 0.9) { p90 = v; break; } }
+  const m = new Uint8Array(n);
+  for (let i = 0; i < n; i++) m[i] = (Math.hypot(lab[i * 3 + 1], lab[i * 3 + 2]) > 7 || lab[i * 3] < p90 - 30) ? 255 : 0;
+  return m;
+}
+function stats(lab, mask) {
+  const s = [0, 0, 0], q = [0, 0, 0]; let n = 0;
+  for (let i = 0; i < mask.length; i++) if (mask[i]) { n++; for (let c = 0; c < 3; c++) { const v = lab[i * 3 + c]; s[c] += v; q[c] += v * v; } }
+  if (!n) return null;
+  return { n, mean: s.map((v) => v / n), std: q.map((v, c) => Math.sqrt(Math.max(v / n - (s[c] / n) ** 2, 0))) };
+}
+async function colorMatch(origJpg, editPng) {
+  const o = await sharp(origJpg).resize(1024, 1024, { fit: 'inside' }).removeAlpha().raw().toBuffer();
+  const { data: e, info } = await sharp(editPng).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+  const oLab = labImage(o), eLab = labImage(e);
+  const so = stats(oLab, partMask(oLab)), me = partMask(eLab), se = stats(eLab, me);
+  if (!so || !se || se.n < e.length / 3 * 0.01) return { png: editPng, note: 'skipped (no part found)' };
+  // soft mask: grow ~2px then feather, like MaxFilter(5)+GaussianBlur(3)
+  const grown = await sharp(Buffer.from(me), { raw: { width: info.width, height: info.height, channels: 1 } }).blur(1.5).threshold(20).extractChannel(0).raw().toBuffer();
+  const alpha = await sharp(grown, { raw: { width: info.width, height: info.height, channels: 1 } }).blur(3).extractChannel(0).raw().toBuffer();
+  const k = [0, 1, 2].map((c) => Math.min(1.1, Math.max(0.85, so.std[c] / Math.max(se.std[c], 1e-3))));
+  const out = Buffer.alloc(e.length);
+  for (let i = 0; i < alpha.length; i++) {
+    const a = alpha[i] / 255;
+    if (a < 0.004) { out[i * 3] = e[i * 3]; out[i * 3 + 1] = e[i * 3 + 1]; out[i * 3 + 2] = e[i * 3 + 2]; continue; }
+    const rgb = fromLab(...[0, 1, 2].map((c) => (eLab[i * 3 + c] - se.mean[c]) * k[c] + so.mean[c]));
+    for (let c = 0; c < 3; c++) out[i * 3 + c] = Math.round(rgb[c] * a + e[i * 3 + c] * (1 - a));
+  }
+  const png = await sharp(out, { raw: { width: info.width, height: info.height, channels: 3 } }).png().toBuffer();
+  return { png, note: `L ${se.mean[0].toFixed(1)} -> ${so.mean[0].toFixed(1)}` };
+}
+
+export default async (req) => {
+  let b;
+  try { b = await req.json(); } catch { return; }
+  if (!passwordOk(b.password)) { console.error('cleanup: bad password'); return; }
+  const item = await getItem(b.id);
+  if (!item) { console.error('cleanup: no item', b.id); return; }
+  const t0 = Date.now();
+  try {
+    const { cloud } = cloudinary();
+    const src = `https://res.cloudinary.com/${cloud}/image/upload/c_limit,w_2048,h_2048,f_jpg,q_92/${item.orig}`;
+    const r = await fetch(src);
+    if (!r.ok) throw new Error('Could not load the original photo from Cloudinary (' + r.status + ')');
+    const jpg = Buffer.from(await r.arrayBuffer());
+    const { width: w, height: h } = await sharp(jpg).metadata();
+    const size = w > h * 1.15 ? '1536x1024' : h > w * 1.15 ? '1024x1536' : '1024x1024';
+
+    const { png: edited, model } = await openaiEdit(jpg, size, buildPrompt(item));
+    let png = edited, cm = 'off';
+    if (!item.clear && item.bg !== 'black') ({ png, note: cm } = await colorMatch(jpg, edited));
+
+    const n = (item.versions?.length || 0) + 1;
+    const publicId = `securitymolding/library/${item.id}_v${n}`;
+    const up = await cloudinaryUpload(png, publicId);
+
+    const fresh = (await getItem(item.id)) || item; // keep any name edits made while we worked
+    fresh.versions = [...(fresh.versions || []), {
+      id: publicId, at: new Date().toISOString(), bg: item.bg, clear: item.clear, extra: item.extra,
+      model, colorMatch: cm, w: up.width, h: up.height, secs: Math.round((Date.now() - t0) / 1000),
+    }];
+    fresh.clean = publicId;
+    fresh.status = 'review';
+    fresh.error = null;
+    await putItem(fresh);
+    console.log(`cleanup ${item.id} v${n} ok in ${Math.round((Date.now() - t0) / 1000)}s, ${model}, colour ${cm}`);
+  } catch (e) {
+    console.error('cleanup failed', item.id, e);
+    const fresh = (await getItem(item.id)) || item;
+    fresh.status = 'error';
+    fresh.error = String(e.message || e).slice(0, 400);
+    await putItem(fresh);
+  }
+};

@@ -60,3 +60,7 @@ The approach for each is described on /lightbox under "Hand-fix toolkit".
 - Raster images go to Cloudinary. Never commit photos; `assets/parts-pics/` stays local.
 - Gemini results were rejected. Use OpenAI gpt-image-1.5.
 - Check the AI hasn't invented details, such as stamps, labels or text, before publishing.
+
+## Automatic cleanup (Part Library)
+
+Since Dec 2026, new light-box photos go through `/upload`. `netlify/functions/cleanup-background.mjs` runs the same base prompt and colour match automatically, and the results land in `/library` for approval. **gpt-image-1.5 stopped accepting edits on our OpenAI account (found 2026-12-04)**, so the function falls back to gpt-image-2, which rejects `input_fidelity` but keeps high fidelity on its own. The hand-fix scripts above are still the tools for calipers, red backdrops and reflections.

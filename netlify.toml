@@ -1,0 +1,9 @@
+# Static site published from the repo root; no build step.
+# package.json exists only so Netlify installs the Functions' dependencies.
+[build]
+  publish = "."
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+  external_node_modules = ["sharp"]

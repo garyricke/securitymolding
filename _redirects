@@ -5,3 +5,9 @@
 
 # Internal scripts and prompts live in the repo but must not be served.
 /tools/*   /404.html   404!
+
+# Function source and package files are not pages.
+/netlify/*        /404.html   404!
+/package.json     /404.html   404!
+/package-lock.json /404.html  404!
+/netlify.toml     /404.html   404!
