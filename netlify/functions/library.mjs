@@ -9,6 +9,7 @@
      sign                          -> signed params for a direct browser upload to Cloudinary
      create { id, name, bg, clear, extra, width, height }  -> new item, AI cleanup starts
      rerun  { id, bg, clear, extra }                       -> new cleanup version
+     reflect { id }                                        -> new version = shown version + floor reflection
      update { id, name?, note?, status?, clean? }          -> edits / approve / hide
      shorten { for, t, from, p:[ids] }                    -> { code } for securitymolding.com/s/<code>   */
 import { json, passwordOk, newId, cloudinary, signParams, getItem, putItem, listItems, cleanLink, shortLink } from '../lib/shared.mjs';
@@ -78,7 +79,18 @@ export default async (req) => {
         const item = await getItem(clip(b.id, 20));
         if (!item) return json(404, { error: 'Not found' });
         if (!item.orig) return json(400, { error: 'This photo has no original to re-run from.' });
-        Object.assign(item, opts(b), { status: 'processing', startedAt: new Date().toISOString(), error: null });
+        Object.assign(item, opts(b), { status: 'processing', startedAt: new Date().toISOString(), error: null, job: null });
+        await putItem(item);
+        await startCleanup(req, b.password, item.id);
+        return json(200, { ok: true, item });
+      }
+
+      case 'reflect': {
+        const item = await getItem(clip(b.id, 20));
+        if (!item) return json(404, { error: 'Not found' });
+        if (!item.clean) return json(400, { error: 'There is no cleaned version to add a reflection to yet.' });
+        if (item.status === 'processing') return json(409, { error: 'Wait for the current cleanup to finish.' });
+        Object.assign(item, { status: 'processing', startedAt: new Date().toISOString(), error: null, job: { reflect: item.clean } });
         await putItem(item);
         await startCleanup(req, b.password, item.id);
         return json(200, { ok: true, item });

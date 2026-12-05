@@ -283,7 +283,8 @@
         '<div style="display:flex;gap:10px;align-items:center"><span class="pl-chip pl-chip--' + it.status + '">' + STATUS[it.status] + '</span>' +
         '<button class="dlg__x" type="button" data-close aria-label="Close">' + X + '</button></div></div>' +
       '<div class="dlg__body">' +
-        (it.status === 'error' ? '<div class="err-box"><b>The cleanup failed.</b> ' + esc(it.error || '') + ' Use Re-run below.</div>' : '') +
+        (it.status === 'error' ? '<div class="err-box"><b>The cleanup failed.</b> ' + esc(it.error || '') + ' Use Re-run below.</div>' :
+          it.error && it.status !== 'processing' ? '<div class="err-box">' + esc(it.error) + '</div>' : '') +
         '<div class="cmp">' +
           '<figure><div class="box">' + (it.orig ? '<img src="' + L.img(it.orig, origT) + '" data-zoom="' + L.img(it.orig, fullT) + '" alt="Original photo">' : '<span class="hint">No original on file</span>') + '</div><figcaption><span>Original</span></figcaption></figure>' +
           '<figure><div class="box"' + (v.bg === 'black' ? ' style="background:#0A0A0A"' : '') + '>' +
@@ -316,6 +317,9 @@
             '<label class="pl-field"><span>Notes for the AI <small>(what to fix this time)</small></span><textarea class="pl-input" id="rExtra" maxlength="600" placeholder="e.g. The part came out too light. Keep the calipers.">' + esc(it.extra) + '</textarea></label>' +
             '<button class="pl-btn" type="button" id="rGo"' + (it.status === 'processing' ? ' disabled' : '') + '>Re-run cleanup</button>' +
             '<p class="hint">Makes a new version and keeps the old ones. Takes about a&nbsp;minute.</p>' +
+            (it.clean ? '<h4 style="margin-top:var(--s-4)">Floor reflection</h4>' +
+              '<button class="pl-btn" type="button" id="rRefl"' + (it.status === 'processing' ? ' disabled' : '') + '>Add reflection</button>' +
+              '<p class="hint">Adds a soft, fading reflection under each part of the version shown above, as if it sits on a glossy surface. No AI, so the part stays exactly as it is. Makes a new version in a few&nbsp;seconds. Best on black&nbsp;backgrounds.</p>' : '') +
           '</div>' : '') +
         '</div>' +
       '</div>';
@@ -347,6 +351,13 @@
       L.call('rerun', { id: it.id, bg: dlg.querySelector('[name=rbg]:checked').value, clear: dlg.querySelector('#rClear').checked, extra: dlg.querySelector('#rExtra').value })
         .then(function (j) { upsert(j.item); openDetail(it.id); toast('Cleanup started. It will show up here in about a minute.'); },
           function (e) { rGo.disabled = false; rGo.textContent = 'Re-run cleanup'; fail(e); });
+    };
+    var rRefl = dlg.querySelector('#rRefl');
+    if (rRefl) rRefl.onclick = function () {
+      rRefl.disabled = true; rRefl.innerHTML = '<span class="pl-spin"></span> Adding…';
+      L.call('reflect', { id: it.id })
+        .then(function (j) { upsert(j.item); openDetail(it.id); toast('Adding the reflection. It will show up here in a few seconds.'); },
+          function (e) { rRefl.disabled = false; rRefl.textContent = 'Add reflection'; fail(e); });
     };
   }
   dlg.addEventListener('click', function (e) { if (e.target === dlg || e.target.closest('[data-close]')) dlg.close(); });

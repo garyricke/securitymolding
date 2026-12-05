@@ -8,6 +8,7 @@
    Result -> Cloudinary securitymolding/library/<id>_v<n>, item status -> "review". */
 import sharp from 'sharp';
 import { passwordOk, cloudinary, cloudinaryUpload, getItem, putItem } from '../lib/shared.mjs';
+import { addReflection } from '../lib/reflect.mjs';
 
 const BASE_PROMPT = `This is a product photo of a single injection-molded plastic part, shot in a white light box. Retouch it into a flawless catalog photo of the SAME part.
 
@@ -151,6 +152,7 @@ export default async (req) => {
   const item = await getItem(b.id);
   if (!item) { console.error('cleanup: no item', b.id); return; }
   const t0 = Date.now();
+  if (item.job?.reflect) return reflectJob(item, t0);
   try {
     const { cloud } = cloudinary();
     const src = `https://res.cloudinary.com/${cloud}/image/upload/c_limit,w_2048,h_2048,f_jpg,q_92/${item.orig}`;
@@ -176,6 +178,7 @@ export default async (req) => {
     fresh.clean = publicId;
     fresh.status = 'review';
     fresh.error = null;
+    fresh.job = null;
     await putItem(fresh);
     console.log(`cleanup ${item.id} v${n} ok in ${Math.round((Date.now() - t0) / 1000)}s, ${model}, colour ${cm}`);
   } catch (e) {
@@ -186,3 +189,32 @@ export default async (req) => {
     await putItem(fresh);
   }
 };
+
+/* "Add reflection": a new version = the chosen version + a code-drawn floor reflection (no AI). */
+async function reflectJob(item, t0) {
+  const from = item.job.reflect;
+  try {
+    const { cloud } = cloudinary();
+    const r = await fetch(`https://res.cloudinary.com/${cloud}/image/upload/f_png/${from}`);
+    if (!r.ok) throw new Error('Could not load that version from Cloudinary (' + r.status + ')');
+    const png = await addReflection(Buffer.from(await r.arrayBuffer()));
+    const fresh = (await getItem(item.id)) || item;
+    const base = (fresh.versions || []).find((v) => v.id === from) || {};
+    const n = (fresh.versions?.length || 0) + 1;
+    const publicId = `securitymolding/library/${item.id}_v${n}`;
+    const up = await cloudinaryUpload(png, publicId);
+    fresh.versions = [...(fresh.versions || []), {
+      ...base, id: publicId, at: new Date().toISOString(), reflect: true, from,
+      w: up.width, h: up.height, secs: Math.round((Date.now() - t0) / 1000),
+    }];
+    Object.assign(fresh, { clean: publicId, status: 'review', error: null, job: null });
+    await putItem(fresh);
+    console.log(`reflection ${item.id} v${n} from ${from} in ${Date.now() - t0}ms`);
+  } catch (e) {
+    console.error('reflection failed', item.id, e);
+    const fresh = (await getItem(item.id)) || item;
+    // The old versions are untouched, so go back to review rather than showing a failed cleanup.
+    Object.assign(fresh, { status: fresh.clean ? 'review' : 'error', error: 'Adding the reflection failed: ' + String(e.message || e).slice(0, 300), job: null });
+    await putItem(fresh);
+  }
+}
