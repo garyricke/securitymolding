@@ -6,6 +6,9 @@ p, li, figcaption { text-wrap: pretty; }
 .pl-bar { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: var(--s-3);
   padding: var(--s-3) var(--s-5); background: rgba(255,255,255,.95); backdrop-filter: blur(10px); border-bottom: 1px solid var(--sm-rule); }
 .pl-bar img { width: 36px; height: 36px; flex: none; }
+.pl-bar__home { display: flex; flex: none; border-radius: 6px; }
+.pl-bar__home:hover img { opacity: .8; }
+.pl-bar__home:focus-visible { outline: 2px solid var(--sm-red); outline-offset: 3px; }
 .pl-bar .mono { font-family: var(--f-mono); font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--sm-muted); }
 .pl-bar h1 { font-size: 18px; margin: 0; line-height: 1.2; }
 .pl-bar__sp { flex: 1; }
