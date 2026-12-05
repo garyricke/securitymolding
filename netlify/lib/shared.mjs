@@ -89,3 +89,21 @@ export async function listItems() {
   const items = await Promise.all(blobs.map((b) => s.get(b.key, { type: 'json' })));
   return items.filter(Boolean).sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
 }
+
+// Home-page Parts showcase: { parts: [{ id, tag }] } in display order; the first is the feature tile.
+export const HOME_MAX = 15;
+export async function getHome() {
+  const h = await store().get('home', { type: 'json' }).catch(() => null);
+  return { parts: Array.isArray(h?.parts) ? h.parts : [] };
+}
+export async function putHome(parts) {
+  const clean = [];
+  for (const p of Array.isArray(parts) ? parts : []) {
+    const id = typeof p?.id === 'string' ? p.id : '';
+    if (!/^[a-z0-9]{3,20}$/.test(id) || clean.some((q) => q.id === id)) continue;
+    clean.push({ id, tag: typeof p.tag === 'string' ? p.tag.trim().slice(0, 20) : '' });
+    if (clean.length >= HOME_MAX) break;
+  }
+  await store().setJSON('home', { parts: clean, updatedAt: new Date().toISOString() });
+  return { parts: clean };
+}

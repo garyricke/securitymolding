@@ -46,6 +46,21 @@
   .pcard.sel .pcard__pick i { border-color: #fff; background: #fff; color: var(--sm-red); }
   .pcard.sel .pcard__pick i svg { opacity: 1; }
   .pcard__num { font-family: var(--f-mono); }
+  .pcard__home { position: absolute; top: 10px; right: 10px; z-index: 2; display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 700;
+    background: var(--sm-black); color: #fff; border-radius: 999px; padding: 4px 9px 4px 7px; pointer-events: none; box-shadow: 0 1px 4px rgba(0,0,0,.2); }
+  .pcard__home svg, .homebtn svg { width: 14px; height: 14px; }
+  .homelist { list-style: none; margin: 0 0 var(--s-4); padding: 0; display: grid; gap: 8px; }
+  .homelist li { display: grid; grid-template-columns: 64px minmax(0,1fr) auto; gap: 10px; align-items: center; border: 1px solid var(--sm-rule); border-radius: 8px; padding: 6px; background: #fff; }
+  .homelist li.feat { border-color: var(--sm-red); box-shadow: 0 0 0 2px var(--sm-red-soft); }
+  .homelist img { width: 64px; height: 80px; object-fit: cover; border-radius: 6px; display: block; background: #0A0A0A; }
+  .homelist .nm { font-weight: 700; font-size: 14px; line-height: 1.3; margin: 0 0 4px; }
+  .homelist .nm small { display: block; font-family: var(--f-mono); font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--sm-red); font-weight: 700; }
+  .homelist .nm .warn { color: var(--sm-red-deep); font-family: inherit; letter-spacing: 0; text-transform: none; font-size: 12px; }
+  .homelist input { font-size: 13px; padding: 5px 8px; max-width: 180px; }
+  .homelist .mv { display: flex; gap: 4px; }
+  .homelist .mv button { width: 34px; height: 34px; border-radius: 6px; border: 1px solid var(--sm-rule); background: #fff; cursor: pointer; display: grid; place-items: center; color: var(--sm-ink); }
+  .homelist .mv button:disabled { opacity: .35; cursor: default; }
+  .homelist .mv svg { width: 16px; height: 16px; }
   .lb-empty { text-align: center; padding: var(--s-8) var(--s-4); color: var(--sm-muted); border: 2px dashed var(--sm-rule); border-radius: var(--r-md); background: #fff; }
   .lb-empty b { display: block; color: var(--sm-ink); font-size: 18px; margin-bottom: 6px; }
 
@@ -101,6 +116,9 @@
     .lb-tools { top: 57px; }
     .lb-search { max-width: none; flex: 1; }
     .pl-bar .pl-btn span { display: none; }
+    .homelist li { grid-template-columns: 48px minmax(0,1fr); }
+    .homelist img { width: 48px; height: 60px; }
+    .homelist .mv { grid-column: 1 / -1; justify-content: flex-end; }
   }
 </style>
 </head>
@@ -110,6 +128,10 @@
   <img src="assets/logo-security-molding-21spr2026.svg" alt="">
   <div><div class="mono">Internal</div><h1>Part Library</h1></div>
   <div class="pl-bar__sp"></div>
+  <button class="pl-btn pl-btn--sm" type="button" id="homeGo" aria-label="Home page showcase">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg>
+    <span>Home page</span>
+  </button>
   <a class="pl-btn pl-btn--sm pl-btn--red" href="/upload" aria-label="Upload photos">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>
     <span>Upload photos</span>
@@ -144,6 +166,7 @@
 
 <dialog class="dlg" id="detail" aria-labelledby="dTitle"></dialog>
 <dialog class="dlg dlg--sm" id="pres" aria-labelledby="pTitle"></dialog>
+<dialog class="dlg dlg--sm" id="homeDlg" aria-labelledby="hTitle"></dialog>
 <dialog class="zoom" id="zoom"><img alt="" id="zoomImg"></dialog>
 <div class="pl-toast" id="toast" hidden></div>
 
@@ -151,7 +174,12 @@
 <script>
 (function () {
   var L = window.PartLib, esc = L.esc;
-  var items = [], byId = {}, filter = 'all', query = '', picked = [], pollTimer = null;
+  var items = [], byId = {}, filter = 'all', query = '', picked = [], pollTimer = null, home = { parts: [] };
+  var HOUSE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>';
+  function homeIdx(id) { for (var i = 0; i < home.parts.length; i++) if (home.parts[i].id === id) return i; return -1; }
+  function saveHome(parts) {
+    return L.call('home', { parts: parts }).then(function (j) { home = j.home; render(); return j; });
+  }
   var X = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
   var TICK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
   var STATUS = { review: 'Needs review', approved: 'Approved', processing: 'Cleaning up', error: 'Problem', hidden: 'Hidden' };
@@ -169,7 +197,7 @@
 
   function load() {
     return L.call('list').then(function (j) {
-      items = j.items; byId = {};
+      items = j.items; byId = {}; home = j.home || { parts: [] };
       items.forEach(function (it) { byId[it.id] = it; });
       picked = picked.filter(function (id) { return byId[id] && byId[id].status === 'approved'; });
       render();
@@ -235,6 +263,7 @@
     return '<article class="pcard' + (sel ? ' sel' : '') + '" data-id="' + it.id + '">' +
       (ok ? '<button type="button" class="pcard__pick" data-pick="' + it.id + '" aria-pressed="' + sel + '"><i>' + TICK + '</i>' +
         (sel ? 'Selected <span class="pcard__num">#' + (n + 1) + '</span>' : 'Select') + '</button>' : '') +
+      (homeIdx(it.id) >= 0 ? '<span class="pcard__home" title="On the home page">' + HOUSE + 'Home' + (homeIdx(it.id) === 0 ? ' · feature' : '') + '</span>' : '') +
       '<button type="button" class="pcard__img' + (dark ? ' pcard__img--dark' : '') + '" data-open="' + it.id + '" aria-label="Open ' + esc(nameOf(it)) + '">' +
         '<img src="' + thumbOf(it, 'f_auto,q_auto,c_limit,w_520,h_390') + '" alt="" loading="lazy"></button>' +
       (it.status === 'processing' ? '<div class="pcard__proc"><span class="pl-spin"></span>Cleaning up…</div>' : '') +
@@ -304,6 +333,7 @@
               '<button class="pl-btn pl-btn--dark" type="button" id="dSave">Save</button>' +
               (it.clean && it.status !== 'approved' ? '<button class="pl-btn pl-btn--red" type="button" data-status="approved">' + TICK.replace('<svg', '<svg width="16" height="16"') + ' Save &amp; approve</button>' : '') +
               (it.status === 'approved' ? '<button class="pl-btn" type="button" data-status="review">Move back to review</button>' : '') +
+              (it.status === 'approved' ? '<button class="pl-btn homebtn" type="button" id="dHome">' + HOUSE + (homeIdx(it.id) >= 0 ? ' Remove from home&nbsp;page' : ' Add to home&nbsp;page') + '</button>' : '') +
               (it.status !== 'hidden' ? '<button class="pl-btn" type="button" data-status="hidden">Hide</button>' : '<button class="pl-btn" type="button" data-status="review">Unhide</button>') +
             '</div>' +
             '<p class="hint">Only approved parts can go on a presentation page. Check the cleaned photo for anything the AI invented, such as stamps, text, extra holes or dots, before&nbsp;approving.</p>' +
@@ -352,6 +382,16 @@
         .then(function (j) { upsert(j.item); openDetail(it.id); toast('Cleanup started. It will show up here in about a minute.'); },
           function (e) { rGo.disabled = false; rGo.textContent = 'Re-run cleanup'; fail(e); });
     };
+    var dHome = dlg.querySelector('#dHome');
+    if (dHome) dHome.onclick = function () {
+      var on = homeIdx(it.id) >= 0, parts = home.parts.slice();
+      if (on) parts.splice(homeIdx(it.id), 1); else parts.push({ id: it.id, tag: '' });
+      dHome.disabled = true;
+      saveHome(parts).then(function () {
+        openDetail(it.id);
+        toast(on ? 'Removed from the home page.' : 'Added to the home page as tile ' + parts.length + '. Use Home page at the top to reorder.');
+      }, function (e) { dHome.disabled = false; fail(e); });
+    };
     var rRefl = dlg.querySelector('#rRefl');
     if (rRefl) rRefl.onclick = function () {
       rRefl.disabled = true; rRefl.innerHTML = '<span class="pl-spin"></span> Adding…';
@@ -362,6 +402,48 @@
   }
   dlg.addEventListener('click', function (e) { if (e.target === dlg || e.target.closest('[data-close]')) dlg.close(); });
   dlg.addEventListener('close', function () { try { history.replaceState(null, '', location.pathname); } catch (e) {} });
+
+  /* ---------------- home-page showcase ---------------- */
+  var homeDlg = document.getElementById('homeDlg'), draft = [];
+  var UP = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg>';
+  var DOWN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+  function openHome() { draft = home.parts.map(function (p) { return { id: p.id, tag: p.tag || '' }; }); renderHome(); if (!homeDlg.open) homeDlg.showModal(); }
+  function renderHome() {
+    var n = draft.length, full = n === 7 || n === 11 || n === 15;
+    homeDlg.innerHTML =
+      '<div class="dlg__head"><h3 id="hTitle">Home page showcase</h3><button class="dlg__x" type="button" data-close aria-label="Close">' + X + '</button></div>' +
+      '<div class="dlg__body">' +
+        '<p class="hint" style="margin:0 0 var(--s-4)">These parts appear in the Parts showcase on the home page, in this order. The first one is the large feature tile. To add a part, open it and choose <b>Add to home&nbsp;page</b>.</p>' +
+        (n ? '<ol class="homelist">' + draft.map(function (p, i) {
+          var it = byId[p.id], ok = it && it.status === 'approved';
+          return '<li' + (i === 0 ? ' class="feat"' : '') + '>' +
+            '<img src="' + (it ? thumbOf(it, 'f_auto,q_auto,c_fill,ar_4:5,g_auto,w_128') : '') + '" alt="">' +
+            '<div><p class="nm">' + (i === 0 ? '<small>Feature tile</small>' : '') + esc(it ? nameOf(it) : 'Removed part') +
+              (ok ? '' : ' <span class="warn">· not approved, so it won’t show</span>') + '</p>' +
+              '<input class="pl-input" data-tag="' + i + '" maxlength="20" placeholder="Tag, e.g. 8.914 in" value="' + esc(p.tag) + '" aria-label="Optional tag for ' + esc(it ? nameOf(it) : 'part') + '"></div>' +
+            '<div class="mv"><button type="button" data-mv="' + i + ',-1" aria-label="Move up"' + (i ? '' : ' disabled') + '>' + UP + '</button>' +
+              '<button type="button" data-mv="' + i + ',1" aria-label="Move down"' + (i < n - 1 ? '' : ' disabled') + '>' + DOWN + '</button>' +
+              '<button type="button" data-rm="' + i + '" aria-label="Remove from home page">' + X + '</button></div>' +
+          '</li>';
+        }).join('') + '</ol>' : '<div class="lb-empty" style="margin-bottom:var(--s-4)"><b>No parts chosen</b>The home page will show its built-in photos.</div>') +
+        (n && !full ? '<p class="hint" style="margin:0 0 var(--s-3)">' + n + ' part' + (n === 1 ? '' : 's') + ' chosen. The grid fills evenly with 7, 11 or 15&nbsp;parts.</p>' : '') +
+        '<div class="actions"><button class="pl-btn pl-btn--red" type="button" id="hSave">Save home page</button>' +
+          '<a class="pl-btn" href="/#showcase-title" target="_blank" rel="noopener">View home page</a></div>' +
+        '<p class="hint">Changes show on the home page within about a&nbsp;minute.</p>' +
+      '</div>';
+  }
+  homeDlg.addEventListener('input', function (e) { var t = e.target.dataset.tag; if (t != null) draft[+t].tag = e.target.value; });
+  homeDlg.addEventListener('click', function (e) {
+    if (e.target === homeDlg || e.target.closest('[data-close]')) return homeDlg.close();
+    var m = e.target.closest('[data-mv]'), r = e.target.closest('[data-rm]'), s = e.target.closest('#hSave');
+    if (m) { var a = m.dataset.mv.split(','), i = +a[0], j = i + +a[1], t = draft[i]; draft[i] = draft[j]; draft[j] = t; renderHome(); }
+    else if (r) { draft.splice(+r.dataset.rm, 1); renderHome(); }
+    else if (s) {
+      s.disabled = true;
+      saveHome(draft).then(function () { homeDlg.close(); toast('Home page saved.'); }, function (err) { s.disabled = false; fail(err); });
+    }
+  });
+  document.getElementById('homeGo').addEventListener('click', openHome);
 
   /* ---------------- presentation link ---------------- */
   var pres = document.getElementById('pres');

@@ -11,8 +11,9 @@
      rerun  { id, bg, clear, extra }                       -> new cleanup version
      reflect { id }                                        -> new version = shown version + floor reflection
      update { id, name?, note?, status?, clean? }          -> edits / approve / hide
-     shorten { for, t, from, p:[ids] }                    -> { code } for securitymolding.com/s/<code>   */
-import { json, passwordOk, newId, cloudinary, signParams, getItem, putItem, listItems, cleanLink, shortLink } from '../lib/shared.mjs';
+     shorten { for, t, from, p:[ids] }                    -> { code } for securitymolding.com/s/<code>
+     home    { parts:[{ id, tag }] }                       -> saves the home-page showcase (order matters)   */
+import { json, passwordOk, newId, cloudinary, signParams, getItem, putItem, listItems, cleanLink, shortLink, getHome, putHome } from '../lib/shared.mjs';
 
 const RAW_FOLDER = 'securitymolding/library-raw/';
 const STALL_MS = 16 * 60 * 1000; // background functions stop at 15 min
@@ -50,7 +51,7 @@ export default async (req) => {
           }
           return it;
         });
-        return json(200, { ok: true, cloud: cloudinary().cloud, items });
+        return json(200, { ok: true, cloud: cloudinary().cloud, items, home: await getHome() });
       }
 
       case 'sign': {
@@ -118,6 +119,16 @@ export default async (req) => {
         const link = cleanLink(b);
         if (!link.p.length) return json(400, { error: 'Pick at least one part.' });
         return json(200, { ok: true, code: await shortLink(link) });
+      }
+
+      case 'home': {
+        const parts = Array.isArray(b.parts) ? b.parts : [];
+        for (const p of parts) {
+          const it = await getItem(String(p?.id || '').slice(0, 20));
+          if (!it) return json(400, { error: 'One of those parts is no longer in the library.' });
+          if (it.status !== 'approved') return json(400, { error: '"' + (it.name || 'Unnamed part') + '" is not approved, so it cannot go on the home page.' });
+        }
+        return json(200, { ok: true, home: await putHome(parts) });
       }
 
       case 'import': {

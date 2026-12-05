@@ -70,7 +70,7 @@
   .shot figcaption span { background: rgba(10,10,10,.72); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
     color: #fff; font-size: 13px; font-weight: 600; padding: 6px 12px; border-radius: 999px; text-wrap: pretty; }
   .shot figcaption .mono { font-family: 'JetBrains Mono', monospace; font-weight: 400; color: var(--sm-gray-40); margin-left: 6px; }
-  .shot--cta { grid-column: span 2; aspect-ratio: auto; background: var(--sm-red); display: flex; flex-direction: column;
+  .shot--cta { grid-column: span var(--cta-span, 2); aspect-ratio: auto; background: var(--sm-red); display: flex; flex-direction: column;
     justify-content: flex-end; padding: var(--s-6); border: none; color: #fff; text-decoration: none; min-height: 220px; }
   .shot--cta:hover { background: var(--sm-red-deep); color: #fff; }
   .shot--cta svg { margin-bottom: auto; }
@@ -78,7 +78,7 @@
   .shot--cta p { color: rgba(255,255,255,.85); margin: 0; font-size: 15px; text-wrap: pretty; }
   @media (prefers-reduced-motion: reduce) { .shot img { transition: none; } .shot:hover img { transform: none; } }
   @media (max-width: 600px) { .shot figcaption { left: var(--s-2); bottom: var(--s-2); right: var(--s-2); } .shot figcaption span { font-size: 12px; padding: 5px 10px; } }
-  @media (max-width: 900px) { .showcase__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  @media (max-width: 900px) { .showcase__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .shot--cta { grid-column: span 2; }
     .shot--feature { grid-row: auto; aspect-ratio: 4 / 5; } }
 
   /* 360° knob viewer under the showcase grid (js/knob360.js) */
@@ -498,6 +498,35 @@
 <script src="js/admin.js" defer></script>
 <script src="js/bio.js" defer></script>
 <script src="js/knob360.js" defer></script>
+
+<script>
+/* Parts showcase: the parts chosen in /library (Home page button) replace the built-in photos
+   above. If /api/home fails or nothing is chosen, the built-in photos stay. */
+(function () {
+  var grid = document.querySelector('.showcase__grid'), cta = grid && grid.querySelector('.shot--cta');
+  if (!grid || !cta || !window.fetch) return;
+  function esc(v) { return String(v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function nb(v) { return esc(v).replace(/ /g, '&nbsp;'); } // tile captions are short: never let one word wrap alone
+  fetch('/api/home').then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+    if (!j || !j.parts || !j.parts.length) return;
+    var base = 'https://res.cloudinary.com/' + j.cloud + '/image/upload/f_auto,q_auto,c_fill,ar_4:5,g_auto,';
+    var html = j.parts.map(function (p, i) {
+      var feat = i === 0, ws = feat ? [600, 900, 1400] : [320, 480, 720];
+      var src = function (w) { return base + 'w_' + w + '/' + p.img; };
+      return '<figure class="shot' + (feat ? ' shot--feature' : '') + '">' +
+        '<img src="' + src(ws[1]) + '" srcset="' + ws.map(function (w) { return src(w) + ' ' + w + 'w'; }).join(', ') + '"' +
+        ' sizes="' + (feat ? '(max-width: 900px) 100vw, 600px' : '(max-width: 900px) 50vw, 300px') + '" alt="' + esc(p.name || 'A part molded at Security Molding') + '" loading="lazy">' +
+        (p.name || p.tag ? '<figcaption><span>' + nb(p.name) + (p.tag ? '<span class="mono">' + nb(p.tag) + '</span>' : '') + '</span></figcaption>' : '') +
+      '</figure>';
+    }).join('');
+    [].slice.call(grid.querySelectorAll('.shot:not(.shot--cta)')).forEach(function (f) { f.remove(); });
+    cta.insertAdjacentHTML('beforebegin', html);
+    // 4-column grid: the feature takes 4 cells, each other part 1. Stretch the red tile to finish the last row.
+    var left = (4 - (4 + j.parts.length - 1) % 4) % 4;
+    cta.style.setProperty('--cta-span', left || 4);
+  }).catch(function () {});
+})();
+</script>
 
 <script>
 /* Nav logo: shrink once the page scrolls. */
