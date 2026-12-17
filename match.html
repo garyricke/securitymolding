@@ -58,13 +58,13 @@
   .grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: clamp(28px, 3vw, 44px) clamp(18px, 2.4vw, 32px); }
   .grid[data-n="4"] { grid-template-columns: repeat(4, minmax(0,1fr)); }
   .mp { margin: 0; }
-  .mp__img { width: 100%; display: block; aspect-ratio: 4/5; object-fit: cover; border-radius: var(--r-md); border: 1px solid var(--sm-rule); background: #f4f4f4; }
+  .mp__img { width: 100%; display: block; aspect-ratio: 3/4; object-fit: cover; border-radius: var(--r-md); border: 1px solid var(--sm-rule); background: #f4f4f4; }
   .mp__img--dark { background: #0a0a0a; border-color: #0a0a0a; }
   .mp h3 { font-size: 21px; line-height: 1.25; margin: var(--s-4) 0 6px; }
   .mp p { margin: 0; font-size: 16px; line-height: 1.55; color: var(--sm-gray-80); }
   .favs h3.favs__h { font-size: 26px; margin: var(--s-8) 0 var(--s-5); }
   .favs--first h3.favs__h { margin-top: 0; }
-  .sk { border-radius: var(--r-md); aspect-ratio: 4/5; background: linear-gradient(90deg, #eceef1 0%, #f8f8f9 50%, #eceef1 100%); background-size: 200% 100%; animation: sk 1.3s linear infinite; }
+  .sk { border-radius: var(--r-md); aspect-ratio: 3/4; background: linear-gradient(90deg, #eceef1 0%, #f8f8f9 50%, #eceef1 100%); background-size: 200% 100%; animation: sk 1.3s linear infinite; }
   @keyframes sk { to { background-position: -200% 0; } }
 
   .talk { background: var(--sm-gray-10); scroll-margin-top: 60px; }
@@ -232,7 +232,7 @@
   var res = $('res'), talk = $('talk');
   function mp(p) {
     // Wide photos are padded so the part isn't cut off; tall ones are trimmed a little.
-    var fit = p.w > p.h ? 'c_pad,b_auto:border,ar_4:5,w_' : 'c_fill,g_center,ar_4:5,w_';
+    var fit = p.w > p.h ? 'c_pad,b_auto:border,ar_3:4,w_' : 'c_fill,g_north,ar_3:4,w_';
     var t = function (w) { return src(p, fit + w); };
     return '<figure class="mp"><img class="mp__img' + (p.bg === 'black' ? ' mp__img--dark' : '') + '" src="' + t(720) + '" srcset="' + t(480) + ' 480w, ' + t(720) + ' 720w, ' + t(1100) + ' 1100w" sizes="(max-width: 600px) 92vw, (max-width: 820px) 46vw, 370px" alt="' + esc(p.name) + '">' +
       '<figcaption><h3>' + nb(p.name) + '</h3><p>' + nb(p.why) + '</p></figcaption></figure>';
