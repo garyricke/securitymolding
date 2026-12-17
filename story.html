@@ -40,6 +40,14 @@
   .tl-copy p { margin: 0; }
   .tl-pic { border-radius: var(--r-md); overflow: hidden; border: 1px solid var(--sm-rule); background: var(--sm-gray-05); }
   .tl-pic img, .tl-pic svg { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; }
+  .tl-fig { margin: 0; }
+  .tl-fig .tl-pic img { aspect-ratio: 1; }
+  .tl-pic img.tl-tall { aspect-ratio: 4 / 5; }
+  .tl-wide { grid-column: 1 / -1; margin: 0; }
+  .tl-wide img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--r-md); }
+  .tl-copy--full { grid-column: 1 / -1; }
+  .tl-art img { aspect-ratio: auto; border-radius: 0; }
+  .tl-fig figcaption, .tl-wide figcaption { font-size: 13px; color: var(--sm-muted); margin-top: var(--s-2); }
   @media (max-width: 900px) { .tl-row { grid-template-columns: minmax(0, 1fr) 240px; } }
   @media (max-width: 760px) { .tl-row { grid-template-columns: minmax(0, 1fr); gap: var(--s-4); } .tl-pic { max-width: 480px; } }
   /* Photo hero: the building and sign behind the headline. The sign sits on the left third,
@@ -63,6 +71,27 @@
       background: linear-gradient(0deg, var(--sm-black) 0%, rgba(10,10,10,0) 100%); }
     .story-hero__text { margin: calc(-1 * var(--s-5)) 0 0; position: relative; z-index: 2; }
     .story-hero .hero__lede { font-size: 17px; } }
+  /* Christmas only: light falling snow over the photo, under the text */
+  .story-hero__snow { display: none; position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+  .story-hero[data-season="christmas"] .story-hero__snow { display: block; }
+  @media (max-width: 860px) { .story-hero__snow { z-index: 1; inset: 0 0 auto 0; height: calc(100vw * 2 / 3); } }
+  /* Season preview strip (review only) */
+  .season-pick { background: var(--sm-gray-10); border-bottom: 1px solid var(--sm-rule); padding: var(--s-6) 0; }
+  .season-pick__copy { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s-2) var(--s-5); margin-bottom: var(--s-5); }
+  .season-pick h2 { font-size: 22px; margin: 0; }
+  .season-pick p { margin: 0; font-size: 16px; color: var(--sm-gray-80); max-width: 72ch; text-wrap: pretty; }
+  .season-pick__row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--s-4); }
+  .season-pick button { display: flex; flex-direction: column; justify-content: flex-start; text-align: left; padding: 6px 6px 12px; border: 2px solid transparent; border-radius: var(--r-md); background: #fff; color: var(--sm-ink); font: inherit; cursor: pointer; transition: border-color .15s ease; }
+  .season-pick button:hover { border-color: var(--sm-gray-40); }
+  .season-pick button[aria-pressed="true"] { border-color: var(--sm-red); }
+  .season-pick button:focus-visible { outline: 3px solid var(--sm-sky-deep); outline-offset: 2px; }
+  .season-pick button img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 6px; background: var(--sm-gray-20); }
+  .season-pick__name { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 8px; margin: 10px 6px 0; font-weight: 700; font-size: 16px; }
+  .season-pick__now { font-size: 12px; font-weight: 600; color: var(--sm-red); }
+  .season-pick__dates { display: block; margin: 2px 6px 0; font-size: 13px; color: var(--sm-muted); }
+  .season-pick .season-pick__foot { margin-top: var(--s-4); font-size: 13px; color: var(--sm-muted); }
+  @media (max-width: 860px) { .season-pick__row { gap: var(--s-2); } }
+  @media (max-width: 640px) { .season-pick__row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-3); } .season-pick__row button:first-child { grid-column: 1 / -1; } }
 </style>
 </head>
 <body>
@@ -82,9 +111,67 @@
 </nav>
 
 <header class="story-hero">
-  <img class="story-hero__img" src="https://res.cloudinary.com/dsbllwpbh/image/upload/f_auto,q_auto,w_1600/securitymolding/story/building-sign-hero"
-       srcset="https://res.cloudinary.com/dsbllwpbh/image/upload/f_auto,q_auto,w_800/securitymolding/story/building-sign-hero 800w, https://res.cloudinary.com/dsbllwpbh/image/upload/f_auto,q_auto,w_1200/securitymolding/story/building-sign-hero 1200w, https://res.cloudinary.com/dsbllwpbh/image/upload/f_auto,q_auto,w_1600/securitymolding/story/building-sign-hero 1600w, https://res.cloudinary.com/dsbllwpbh/image/upload/f_auto,q_auto,w_2400/securitymolding/story/building-sign-hero 2400w, https://res.cloudinary.com/dsbllwpbh/image/upload/f_auto,q_auto,w_3072/securitymolding/story/building-sign-hero 3072w"
-       sizes="100vw" alt="The Security Molding building and its brick entrance sign at 255, with flowers in the planter and late-afternoon sun through a tree" fetchpriority="high">
+  <!-- Seasonal hero: the script below picks the photo by today's date. Summer is the original photo. -->
+  <img class="story-hero__img" id="heroImg" sizes="100vw" alt="" fetchpriority="high">
+  <noscript><img class="story-hero__img" src="https://res.cloudinary.com/dsbllwpbh/image/upload/f_auto,q_auto,w_1600/securitymolding/story/building-sign-hero" alt="The Security Molding building and its brick entrance sign at 255"></noscript>
+  <canvas class="story-hero__snow" id="heroSnow" aria-hidden="true"></canvas>
+  <script>
+  (function () {
+    var base = 'https://res.cloudinary.com/dsbllwpbh/image/upload/', id = 'securitymolding/story/building-sign-hero';
+    var place = 'The Security Molding building and its brick entrance sign at 255, ';
+    var S = window.SM_SEASONS = {
+      christmas: { file: '-christmas', alt: place + 'in the snow at dusk with warm white lights, a garland with red bows and a wreath' },
+      winter:    { file: '-winter',    alt: place + 'on a clear winter morning with fresh snow and a frosted tree' },
+      spring:    { file: '-spring',    alt: place + 'with tulips and daffodils in the planter and a tree in blossom' },
+      summer:    { file: '',           alt: place + 'with flowers in the planter and late-afternoon sun through a tree' },
+      fall:      { file: '-fall',      alt: place + 'with mums in the planter and an orange fall tree' }
+    };
+    /* Switch dates, month * 100 + day. Change them here. */
+    window.SM_seasonFor = function (d) {
+      var n = (d.getMonth() + 1) * 100 + d.getDate();
+      return n >= 1201 || n <= 101 ? 'christmas' : n < 320 ? 'winter' : n < 621 ? 'spring' : n < 922 ? 'summer' : 'fall';
+    };
+    window.SM_heroUrl = function (key, t) { return base + t + '/' + id + S[key].file; };
+    window.SM_setSeason = function (key) {
+      var im = document.getElementById('heroImg');
+      im.alt = S[key].alt;
+      im.srcset = [800, 1200, 1600, 2400, 3072].map(function (w) { return SM_heroUrl(key, 'f_auto,q_auto,w_' + w) + ' ' + w + 'w'; }).join(', ');
+      im.src = SM_heroUrl(key, 'f_auto,q_auto,w_1600');
+      im.parentNode.setAttribute('data-season', key);
+    };
+    SM_setSeason(SM_seasonFor(new Date()));
+
+    /* Falling snow for Christmas. A still scatter of flakes if the visitor prefers less motion. */
+    var cv = document.getElementById('heroSnow'), hero = cv.parentNode, cx = cv.getContext('2d'), flakes = [], raf = 0, last = 0;
+    var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function size() {
+      var w = cv.offsetWidth, h = cv.offsetHeight, d = Math.min(devicePixelRatio || 1, 2);
+      cv.width = w * d; cv.height = h * d; cx.setTransform(d, 0, 0, d, 0, 0);
+      flakes = [];
+      for (var i = Math.round(w * h / 7000); i > 0; i--) {
+        var z = Math.random();
+        flakes.push({ x: Math.random() * w, y: Math.random() * h, r: .7 + z * z * 2.1, v: 14 + z * 34, s: Math.random() * 6.3, a: .35 + z * .5 });
+      }
+    }
+    function draw(now) {
+      var w = cv.offsetWidth, h = cv.offsetHeight, dt = Math.min((now - last) / 1000, .05); last = now;
+      cx.clearRect(0, 0, w, h); cx.fillStyle = '#fff';
+      flakes.forEach(function (f) {
+        f.y += f.v * dt; f.x += Math.sin(now / 1700 + f.s) * 9 * dt;
+        if (f.y > h + 4) { f.y = -4; f.x = Math.random() * w; }
+        cx.globalAlpha = f.a; cx.beginPath(); cx.arc(f.x, f.y, f.r, 0, 6.3); cx.fill();
+      });
+      raf = still ? 0 : requestAnimationFrame(draw);
+    }
+    function snow() {
+      cancelAnimationFrame(raf); raf = 0;
+      if (hero.getAttribute('data-season') !== 'christmas') return;
+      size(); last = performance.now(); draw(last);
+    }
+    new MutationObserver(snow).observe(hero, { attributes: true, attributeFilter: ['data-season'] });
+    addEventListener('resize', snow); addEventListener('load', snow);
+  })();
+  </script>
   <div class="container">
     <div class="story-hero__text">
       <span class="hero__kicker">Our story</span>
@@ -93,6 +180,59 @@
     </div>
   </div>
 </header>
+
+<!-- SEASON PREVIEW: for review only. It shows only while the site password gate (js/site-gate.js) is on the page,
+     so it disappears by itself when the site goes public. The automatic season change stays. -->
+<section class="season-pick" id="seasonPick" aria-labelledby="season-title" hidden>
+  <div class="container">
+    <div class="season-pick__copy">
+      <h2 id="season-title">Preview the&nbsp;seasons</h2>
+      <p>Pick a season to see it in the photo above. The photo will change automatically through the year, so there’s nothing you need to&nbsp;do.</p>
+    </div>
+    <div class="season-pick__row" role="group" aria-label="Choose a season">
+      <button type="button" data-season="christmas" aria-pressed="false">
+        <img alt="" width="400" height="267"><span class="season-pick__name">Christmas <span class="season-pick__now" hidden>Showing&nbsp;now</span></span><span class="season-pick__dates">Dec&nbsp;1 to Jan&nbsp;1</span>
+      </button>
+      <button type="button" data-season="winter" aria-pressed="false">
+        <img alt="" width="400" height="267"><span class="season-pick__name">Winter <span class="season-pick__now" hidden>Showing&nbsp;now</span></span><span class="season-pick__dates">Jan&nbsp;2 to Mar&nbsp;19</span>
+      </button>
+      <button type="button" data-season="spring" aria-pressed="false">
+        <img alt="" width="400" height="267"><span class="season-pick__name">Spring <span class="season-pick__now" hidden>Showing&nbsp;now</span></span><span class="season-pick__dates">Mar&nbsp;20 to Jun&nbsp;20</span>
+      </button>
+      <button type="button" data-season="summer" aria-pressed="false">
+        <img alt="" width="400" height="267"><span class="season-pick__name">Summer <span class="season-pick__now" hidden>Showing&nbsp;now</span></span><span class="season-pick__dates">Jun&nbsp;21 to Sep&nbsp;21</span>
+      </button>
+      <button type="button" data-season="fall" aria-pressed="false">
+        <img alt="" width="400" height="267"><span class="season-pick__name">Fall <span class="season-pick__now" hidden>Showing&nbsp;now</span></span><span class="season-pick__dates">Sep&nbsp;22 to Nov&nbsp;30</span>
+      </button>
+    </div>
+    <p class="season-pick__foot">This preview is just for review. It won’t be on the public&nbsp;site.</p>
+  </div>
+</section>
+<script>
+(function () {
+  var box = document.getElementById('seasonPick');
+  if (!box || !document.querySelector('script[src*="site-gate"]')) return;
+  box.hidden = false;
+  var btns = [].slice.call(box.querySelectorAll('button')), now = SM_seasonFor(new Date());
+  function mark(key) { btns.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.season === key)); }); }
+  btns.forEach(function (b) {
+    var key = b.dataset.season;
+    b.querySelector('img').src = SM_heroUrl(key, 'c_fill,ar_3:2,f_auto,q_auto,w_400');
+    if (key === now) b.querySelector('.season-pick__now').hidden = false;
+    b.addEventListener('click', function () {
+      mark(key);
+      var pre = new Image();                       /* load first, then swap, so the hero never goes blank */
+      pre.onload = pre.onerror = function () { if (b.getAttribute('aria-pressed') === 'true') SM_setSeason(key); };
+      pre.sizes = '100vw';
+      pre.srcset = [800, 1200, 1600, 2400, 3072].map(function (w) { return SM_heroUrl(key, 'f_auto,q_auto,w_' + w) + ' ' + w + 'w'; }).join(', ');
+      var h = document.querySelector('.story-hero');
+      if (h.getBoundingClientRect().bottom < 320) h.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    });
+  });
+  mark(now);
+})();
+</script>
 
 <!-- TIMELINE -->
 <section class="section section--tight">
@@ -106,7 +246,7 @@
           <div class="timeline__title">It starts with one machine.</div>
           <p class="text-muted">We trace our origins to a small shop located a block and a half away from where we operate today. What began on a single press producing specialized pins, bushings, and small plastic components has evolved into the cornerstone of our manufacturing expertise.</p>
         </div>
-        <div class="tl-pic"><img src="https://res.cloudinary.com/dsbllwpbh/image/upload/c_fill,ar_4:3/f_auto,q_auto,w_640/securitymolding/story/timeline-1972-first-machine" srcset="https://res.cloudinary.com/dsbllwpbh/image/upload/c_fill,ar_4:3/f_auto,q_auto,w_320/securitymolding/story/timeline-1972-first-machine 320w, https://res.cloudinary.com/dsbllwpbh/image/upload/c_fill,ar_4:3/f_auto,q_auto,w_640/securitymolding/story/timeline-1972-first-machine 640w, https://res.cloudinary.com/dsbllwpbh/image/upload/c_fill,ar_4:3/f_auto,q_auto,w_900/securitymolding/story/timeline-1972-first-machine 900w" sizes="(max-width: 760px) 90vw, 320px" width="640" height="480" loading="lazy" alt="Sepia photo of a 28-ton injection molding press, with an inset portrait of a man in glasses"></div>
+        <figure class="tl-fig"><div class="tl-pic"><img src="https://res.cloudinary.com/dsbllwpbh/image/upload/c_fill,ar_1:1/f_auto,q_auto,w_640/securitymolding/story/timeline-1972-press-v4" srcset="https://res.cloudinary.com/dsbllwpbh/image/upload/c_fill,ar_1:1/f_auto,q_auto,w_320/securitymolding/story/timeline-1972-press-v4 320w, https://res.cloudinary.com/dsbllwpbh/image/upload/c_fill,ar_1:1/f_auto,q_auto,w_640/securitymolding/story/timeline-1972-press-v4 640w, https://res.cloudinary.com/dsbllwpbh/image/upload/c_fill,ar_1:1/f_auto,q_auto,w_900/securitymolding/story/timeline-1972-press-v4 900w" sizes="(max-width: 760px) 90vw, 320px" width="640" height="640" loading="lazy" alt="A small green vintage molding press in a bright workshop, with a sepia portrait of founder Lynn Ricke as a young man"></div><figcaption>We started small. We started with&nbsp;Arburg.</figcaption></figure>
       </div>
       <div class="timeline__item tl-row">
         <div class="tl-copy">
@@ -114,7 +254,8 @@
           <div class="timeline__title">Expanding our capabilities, preserving our&nbsp;roots.</div>
           <p class="text-muted">The arrival of our first brand-new Arburg press marked a major milestone back in 1978, soon followed by our relocation to 255&nbsp;Factory&nbsp;Road. This expanded facility houses increased press capacity and optimized infrastructure, positioning us for sustained growth while maintaining the dedicated, agile service of a specialized shop.</p>
         </div>
-        <div class="tl-pic"><img src="https://res.cloudinary.com/dsbllwpbh/image/upload/c_fill,ar_4:3/f_auto,q_auto,w_640/securitymolding/story/timeline-1978-roots" srcset="https://res.cloudinary.com/dsbllwpbh/image/upload/c_fill,ar_4:3/f_auto,q_auto,w_320/securitymolding/story/timeline-1978-roots 320w, https://res.cloudinary.com/dsbllwpbh/image/upload/c_fill,ar_4:3/f_auto,q_auto,w_640/securitymolding/story/timeline-1978-roots 640w, https://res.cloudinary.com/dsbllwpbh/image/upload/c_fill,ar_4:3/f_auto,q_auto,w_900/securitymolding/story/timeline-1978-roots 900w" sizes="(max-width: 760px) 90vw, 320px" width="640" height="480" loading="lazy" alt="Illustration of a broad old tree with deep roots and points of light in its branches"></div>
+        <div class="tl-pic"><img src="https://res.cloudinary.com/dsbllwpbh/image/upload/c_fill,ar_4:3/f_auto,q_auto,w_640/securitymolding/story/timeline-1978-arburg-bw" srcset="https://res.cloudinary.com/dsbllwpbh/image/upload/c_fill,ar_4:3/f_auto,q_auto,w_320/securitymolding/story/timeline-1978-arburg-bw 320w, https://res.cloudinary.com/dsbllwpbh/image/upload/c_fill,ar_4:3/f_auto,q_auto,w_640/securitymolding/story/timeline-1978-arburg-bw 640w, https://res.cloudinary.com/dsbllwpbh/image/upload/c_fill,ar_4:3/f_auto,q_auto,w_900/securitymolding/story/timeline-1978-arburg-bw 900w" sizes="(max-width: 760px) 90vw, 320px" width="640" height="480" loading="lazy" alt="Black-and-white photo of a 28-ton Arburg 270 S injection molding press"></div>
+        <figure class="tl-wide"><img src="https://res.cloudinary.com/dsbllwpbh/image/upload/f_auto,q_auto,w_900/securitymolding/story/timeline-1978-factory-road-v2" srcset="https://res.cloudinary.com/dsbllwpbh/image/upload/f_auto,q_auto,w_600/securitymolding/story/timeline-1978-factory-road-v2 600w, https://res.cloudinary.com/dsbllwpbh/image/upload/f_auto,q_auto,w_900/securitymolding/story/timeline-1978-factory-road-v2 900w, https://res.cloudinary.com/dsbllwpbh/image/upload/f_auto,q_auto,w_1800/securitymolding/story/timeline-1978-factory-road-v2 1800w" sizes="(max-width: 960px) 90vw, 900px" width="1600" height="900" loading="lazy" alt="1970s-style aerial view of 255 Factory Road: a long brick building with a white roof, two raised truck docks at the corner and a red pickup with a white cap in the parking lot"><figcaption>New location 1978: 255&nbsp;Factory&nbsp;Rd</figcaption></figure>
       </div>
       <div class="timeline__item tl-row">
         <div class="tl-copy">
@@ -125,24 +266,14 @@
         <div class="tl-pic"><img src="https://res.cloudinary.com/dsbllwpbh/image/upload/c_fill,ar_4:3,g_south/f_auto,q_auto,w_640/securitymolding/parts/IMG_0633_openai_caliper" srcset="https://res.cloudinary.com/dsbllwpbh/image/upload/c_fill,ar_4:3,g_south/f_auto,q_auto,w_320/securitymolding/parts/IMG_0633_openai_caliper 320w, https://res.cloudinary.com/dsbllwpbh/image/upload/c_fill,ar_4:3,g_south/f_auto,q_auto,w_640/securitymolding/parts/IMG_0633_openai_caliper 640w, https://res.cloudinary.com/dsbllwpbh/image/upload/c_fill,ar_4:3,g_south/f_auto,q_auto,w_900/securitymolding/parts/IMG_0633_openai_caliper 900w" sizes="(max-width: 760px) 90vw, 320px" width="640" height="480" loading="lazy" alt="A white molded garage door handle, its slot measured by a digital caliper reading 8.9140 inches"></div>
       </div>
       <div class="timeline__item tl-row">
-        <div class="tl-copy">
+        <div class="tl-copy tl-copy--full">
           <div class="timeline__date">2020–21</div>
           <div class="timeline__title">Navigating the surge: how we reacted and pivoted during the&nbsp;pandemic.</div>
           <p class="text-muted">During a period of unprecedented industry demand, we scaled operations to two shifts and doubled our workforce. While supply chain disruptions caused widespread hardware shortages across the sector, our proactive inventory management ensured uninterrupted production. This operational resilience allowed us to capture significant market share and forge lasting client partnerships that endure to this day.</p>
         </div>
-        <div class="tl-pic tl-pic--art">
-          <svg viewBox="0 0 320 240" role="img" aria-label="Two shifts, day and night, and a workforce that doubled in size">
-            <rect width="160" height="132" fill="var(--sm-sky-soft)"/><rect x="160" width="160" height="132" fill="var(--sm-gray-80)"/>
-            <g fill="none" stroke="var(--sm-red)" stroke-width="4" stroke-linecap="round"><circle cx="80" cy="50" r="15"/><path d="M80 20v6M80 74v6M50 50h6M104 50h6M59 29l4 4M97 67l4 4M101 29l-4 4M63 67l-4 4"/></g>
-            <path d="M247 30a21 21 0 1 0 14 33a18 18 0 0 1-14-33z" fill="#fff"/>
-            <g font-family="JetBrains Mono, monospace" font-size="13" font-weight="700" letter-spacing="1" text-anchor="middle"><text x="80" y="110" fill="var(--sm-black)">DAY SHIFT</text><text x="240" y="110" fill="#fff">NIGHT SHIFT</text></g>
-            <rect y="132" width="320" height="108" fill="#fff"/>
-            <g fill="var(--sm-gray-40)"><path d="M48 164m-5 0a5 5 0 1 0 10 0a5 5 0 1 0-10 0M39 187v-9a7 7 0 0 1 7-7h4a7 7 0 0 1 7 7v9z"/><path d="M70 164m-5 0a5 5 0 1 0 10 0a5 5 0 1 0-10 0M61 187v-9a7 7 0 0 1 7-7h4a7 7 0 0 1 7 7v9z"/><path d="M92 164m-5 0a5 5 0 1 0 10 0a5 5 0 1 0-10 0M83 187v-9a7 7 0 0 1 7-7h4a7 7 0 0 1 7 7v9z"/><path d="M114 164m-5 0a5 5 0 1 0 10 0a5 5 0 1 0-10 0M105 187v-9a7 7 0 0 1 7-7h4a7 7 0 0 1 7 7v9z"/></g>
-            <path d="M147 175h26m-8-8 8 8-8 8" fill="none" stroke="var(--sm-red)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-            <g fill="var(--sm-red)"><path d="M206 148m-5 0a5 5 0 1 0 10 0a5 5 0 1 0-10 0M197 171v-9a7 7 0 0 1 7-7h4a7 7 0 0 1 7 7v9z"/><path d="M228 148m-5 0a5 5 0 1 0 10 0a5 5 0 1 0-10 0M219 171v-9a7 7 0 0 1 7-7h4a7 7 0 0 1 7 7v9z"/><path d="M250 148m-5 0a5 5 0 1 0 10 0a5 5 0 1 0-10 0M241 171v-9a7 7 0 0 1 7-7h4a7 7 0 0 1 7 7v9z"/><path d="M272 148m-5 0a5 5 0 1 0 10 0a5 5 0 1 0-10 0M263 171v-9a7 7 0 0 1 7-7h4a7 7 0 0 1 7 7v9z"/><path d="M206 180m-5 0a5 5 0 1 0 10 0a5 5 0 1 0-10 0M197 203v-9a7 7 0 0 1 7-7h4a7 7 0 0 1 7 7v9z"/><path d="M228 180m-5 0a5 5 0 1 0 10 0a5 5 0 1 0-10 0M219 203v-9a7 7 0 0 1 7-7h4a7 7 0 0 1 7 7v9z"/><path d="M250 180m-5 0a5 5 0 1 0 10 0a5 5 0 1 0-10 0M241 203v-9a7 7 0 0 1 7-7h4a7 7 0 0 1 7 7v9z"/><path d="M272 180m-5 0a5 5 0 1 0 10 0a5 5 0 1 0-10 0M263 203v-9a7 7 0 0 1 7-7h4a7 7 0 0 1 7 7v9z"/></g>
-            <text x="160" y="228" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700" letter-spacing="1" text-anchor="middle" fill="var(--sm-black)">DOUBLE THE TEAM</text>
-          </svg>
-        </div>
+        <figure class="tl-wide tl-art"><picture>
+          <source media="(max-width: 600px)" srcset="https://res.cloudinary.com/dsbllwpbh/image/upload/f_auto,q_auto,w_480/securitymolding/story/two-shifts-tall 480w, https://res.cloudinary.com/dsbllwpbh/image/upload/f_auto,q_auto,w_752/securitymolding/story/two-shifts-tall 752w" sizes="90vw" width="752" height="1618">
+          <img src="https://res.cloudinary.com/dsbllwpbh/image/upload/f_auto,q_auto,w_1000/securitymolding/story/two-shifts-wide" srcset="https://res.cloudinary.com/dsbllwpbh/image/upload/f_auto,q_auto,w_700/securitymolding/story/two-shifts-wide 700w, https://res.cloudinary.com/dsbllwpbh/image/upload/f_auto,q_auto,w_1000/securitymolding/story/two-shifts-wide 1000w, https://res.cloudinary.com/dsbllwpbh/image/upload/f_auto,q_auto,w_1532/securitymolding/story/two-shifts-wide 1532w" sizes="(max-width: 960px) 90vw, 900px" width="1532" height="916" loading="lazy" alt="COVID-19 pandemic surge. We scaled operations to two shifts, with one day shift and one night shift, and doubled our workforce from the original size."></picture></figure>
       </div>
       <div class="timeline__item tl-row">
         <div class="tl-copy">
@@ -150,7 +281,7 @@
           <div class="timeline__title">Into the next generation.</div>
           <p class="text-muted">Under second-generation leadership, the business is guided by the founder's daughter, with his grandson gaining hands-on expertise across our machinery, building customer and new client relationships. Supported by a highly skilled, cross-trained team, we remain dedicated to our foundational standards while strategically planning for future industry advancements.</p>
         </div>
-        <div class="tl-pic"><img src="https://res.cloudinary.com/dsbllwpbh/image/upload/c_fill,ar_4:3/f_auto,q_auto,w_640/securitymolding/story/timeline-today-family" srcset="https://res.cloudinary.com/dsbllwpbh/image/upload/c_fill,ar_4:3/f_auto,q_auto,w_320/securitymolding/story/timeline-today-family 320w, https://res.cloudinary.com/dsbllwpbh/image/upload/c_fill,ar_4:3/f_auto,q_auto,w_640/securitymolding/story/timeline-today-family 640w, https://res.cloudinary.com/dsbllwpbh/image/upload/c_fill,ar_4:3/f_auto,q_auto,w_900/securitymolding/story/timeline-today-family 900w" sizes="(max-width: 760px) 90vw, 320px" width="640" height="480" loading="lazy" alt="A smiling young boy and an older man in a red shirt, arm in arm in front of a green lawn"></div>
+        <div class="tl-pic"><img src="https://res.cloudinary.com/dsbllwpbh/image/upload/c_fill,ar_4:5/f_auto,q_auto,w_640/securitymolding/story/timeline-today-shop-v3" srcset="https://res.cloudinary.com/dsbllwpbh/image/upload/c_fill,ar_4:5/f_auto,q_auto,w_320/securitymolding/story/timeline-today-shop-v3 320w, https://res.cloudinary.com/dsbllwpbh/image/upload/c_fill,ar_4:5/f_auto,q_auto,w_640/securitymolding/story/timeline-today-shop-v3 640w, https://res.cloudinary.com/dsbllwpbh/image/upload/c_fill,ar_4:5/f_auto,q_auto,w_900/securitymolding/story/timeline-today-shop-v3 900w" sizes="(max-width: 760px) 90vw, 320px" width="640" class="tl-tall" height="800" loading="lazy" alt="Founder Lynn Ricke and his young grandson smiling side by side on the shop floor, with green molding presses behind them"></div>
       </div>
     </div>
   </div>
