@@ -35,6 +35,13 @@
   .keepsake h2 { color: #fff; margin: 0; text-wrap: balance; }
   .keepsake p { color: var(--sm-gray-40); margin: 0; font-size: 17px; text-wrap: pretty; }
   @media (max-width: 760px) { .keepsake { padding: var(--s-8) 0; } .keepsake__copy { grid-template-columns: minmax(0, 1fr); gap: var(--s-4); } }
+  /* Timeline pictures: beside the text on wide screens, under it on phones */
+  .tl-row { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: var(--s-6); align-items: start; padding-bottom: var(--s-7); }
+  .tl-copy p { margin: 0; }
+  .tl-pic { border-radius: var(--r-md); overflow: hidden; border: 1px solid var(--sm-rule); background: var(--sm-gray-05); }
+  .tl-pic img, .tl-pic svg { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; }
+  @media (max-width: 900px) { .tl-row { grid-template-columns: minmax(0, 1fr) 240px; } }
+  @media (max-width: 760px) { .tl-row { grid-template-columns: minmax(0, 1fr); gap: var(--s-4); } .tl-pic { max-width: 480px; } }
   /* Photo hero: the building and sign behind the headline. The sign sits on the left third,
      so the text column goes right, over sky and brick, with a scrim from the right. */
   .story-hero { position: relative; isolation: isolate; overflow: hidden; background: var(--sm-black);
@@ -93,30 +100,57 @@
     <p class="eyebrow">The road here</p>
     <h2>From one machine to 850 molds.</h2>
     <div class="timeline" style="margin-top:var(--s-7);">
-      <div class="timeline__item">
-        <div class="timeline__date">1972</div>
-        <div class="timeline__title">It starts with one machine.</div>
-        <p class="text-muted">We trace our origins to a small shop located a block and a half away from where we operate today. What began on a single press producing specialized pins, bushings, and small plastic components has evolved into the cornerstone of our manufacturing expertise.</p>
+      <div class="timeline__item tl-row">
+        <div class="tl-copy">
+          <div class="timeline__date">1972</div>
+          <div class="timeline__title">It starts with one machine.</div>
+          <p class="text-muted">We trace our origins to a small shop located a block and a half away from where we operate today. What began on a single press producing specialized pins, bushings, and small plastic components has evolved into the cornerstone of our manufacturing expertise.</p>
+        </div>
+        <div class="tl-pic"><img src="https://res.cloudinary.com/dsbllwpbh/image/upload/c_fill,ar_4:3/f_auto,q_auto,w_640/securitymolding/story/timeline-1972-first-machine" srcset="https://res.cloudinary.com/dsbllwpbh/image/upload/c_fill,ar_4:3/f_auto,q_auto,w_320/securitymolding/story/timeline-1972-first-machine 320w, https://res.cloudinary.com/dsbllwpbh/image/upload/c_fill,ar_4:3/f_auto,q_auto,w_640/securitymolding/story/timeline-1972-first-machine 640w, https://res.cloudinary.com/dsbllwpbh/image/upload/c_fill,ar_4:3/f_auto,q_auto,w_900/securitymolding/story/timeline-1972-first-machine 900w" sizes="(max-width: 760px) 90vw, 320px" width="640" height="480" loading="lazy" alt="Sepia photo of a 28-ton injection molding press, with an inset portrait of a man in glasses"></div>
       </div>
-      <div class="timeline__item">
-        <div class="timeline__date">1978</div>
-        <div class="timeline__title">Expanding our capabilities, preserving our roots.</div>
-        <p class="text-muted">The arrival of our first brand-new Arburg press marked a major milestone back in 1978, soon followed by our relocation to 255 Factory Road. This expanded facility houses increased press capacity and optimized infrastructure, positioning us for sustained growth while maintaining the dedicated, agile service of a specialized shop.</p>
+      <div class="timeline__item tl-row">
+        <div class="tl-copy">
+          <div class="timeline__date">1978</div>
+          <div class="timeline__title">Expanding our capabilities, preserving our&nbsp;roots.</div>
+          <p class="text-muted">The arrival of our first brand-new Arburg press marked a major milestone back in 1978, soon followed by our relocation to 255&nbsp;Factory&nbsp;Road. This expanded facility houses increased press capacity and optimized infrastructure, positioning us for sustained growth while maintaining the dedicated, agile service of a specialized shop.</p>
+        </div>
+        <div class="tl-pic"><img src="https://res.cloudinary.com/dsbllwpbh/image/upload/c_fill,ar_4:3/f_auto,q_auto,w_640/securitymolding/story/timeline-1978-roots" srcset="https://res.cloudinary.com/dsbllwpbh/image/upload/c_fill,ar_4:3/f_auto,q_auto,w_320/securitymolding/story/timeline-1978-roots 320w, https://res.cloudinary.com/dsbllwpbh/image/upload/c_fill,ar_4:3/f_auto,q_auto,w_640/securitymolding/story/timeline-1978-roots 640w, https://res.cloudinary.com/dsbllwpbh/image/upload/c_fill,ar_4:3/f_auto,q_auto,w_900/securitymolding/story/timeline-1978-roots 900w" sizes="(max-width: 760px) 90vw, 320px" width="640" height="480" loading="lazy" alt="Illustration of a broad old tree with deep roots and points of light in its branches"></div>
       </div>
-      <div class="timeline__item">
-        <div class="timeline__date">~2010</div>
-        <div class="timeline__title">We build the system.</div>
-        <p class="text-muted">Months of dedicated effort culminated in our ISO 9001 certification. This milestone officially validates our rigorous quality management practices, including robust lot traceability, first-article approvals, precision calibration, and visual work instructions. We continue to follow this ISO-grade system — our commitment to maintaining these high operational standards has never wavered.</p>
+      <div class="timeline__item tl-row">
+        <div class="tl-copy">
+          <div class="timeline__date">~2010</div>
+          <div class="timeline__title">We build the system.</div>
+          <p class="text-muted">Months of dedicated effort culminated in our ISO&nbsp;9001 certification. This milestone officially validates our rigorous quality management practices, including robust lot traceability, first-article approvals, precision calibration, and visual work instructions. We continue to follow this ISO-grade system — our commitment to maintaining these high operational standards has never wavered.</p>
+        </div>
+        <div class="tl-pic"><img src="https://res.cloudinary.com/dsbllwpbh/image/upload/c_fill,ar_4:3,g_south/f_auto,q_auto,w_640/securitymolding/parts/IMG_0633_openai_caliper" srcset="https://res.cloudinary.com/dsbllwpbh/image/upload/c_fill,ar_4:3,g_south/f_auto,q_auto,w_320/securitymolding/parts/IMG_0633_openai_caliper 320w, https://res.cloudinary.com/dsbllwpbh/image/upload/c_fill,ar_4:3,g_south/f_auto,q_auto,w_640/securitymolding/parts/IMG_0633_openai_caliper 640w, https://res.cloudinary.com/dsbllwpbh/image/upload/c_fill,ar_4:3,g_south/f_auto,q_auto,w_900/securitymolding/parts/IMG_0633_openai_caliper 900w" sizes="(max-width: 760px) 90vw, 320px" width="640" height="480" loading="lazy" alt="A white molded garage door handle, its slot measured by a digital caliper reading 8.9140 inches"></div>
       </div>
-      <div class="timeline__item">
-        <div class="timeline__date">2020–21</div>
-        <div class="timeline__title">Navigating the surge: how we reacted and pivoted during the pandemic.</div>
-        <p class="text-muted">During a period of unprecedented industry demand, we scaled operations to two shifts and doubled our workforce. While supply chain disruptions caused widespread hardware shortages across the sector, our proactive inventory management ensured uninterrupted production. This operational resilience allowed us to capture significant market share and forge lasting client partnerships that endure to this day.</p>
+      <div class="timeline__item tl-row">
+        <div class="tl-copy">
+          <div class="timeline__date">2020–21</div>
+          <div class="timeline__title">Navigating the surge: how we reacted and pivoted during the&nbsp;pandemic.</div>
+          <p class="text-muted">During a period of unprecedented industry demand, we scaled operations to two shifts and doubled our workforce. While supply chain disruptions caused widespread hardware shortages across the sector, our proactive inventory management ensured uninterrupted production. This operational resilience allowed us to capture significant market share and forge lasting client partnerships that endure to this day.</p>
+        </div>
+        <div class="tl-pic tl-pic--art">
+          <svg viewBox="0 0 320 240" role="img" aria-label="Two shifts, day and night, and a workforce that doubled in size">
+            <rect width="160" height="132" fill="var(--sm-sky-soft)"/><rect x="160" width="160" height="132" fill="var(--sm-gray-80)"/>
+            <g fill="none" stroke="var(--sm-red)" stroke-width="4" stroke-linecap="round"><circle cx="80" cy="50" r="15"/><path d="M80 20v6M80 74v6M50 50h6M104 50h6M59 29l4 4M97 67l4 4M101 29l-4 4M63 67l-4 4"/></g>
+            <path d="M247 30a21 21 0 1 0 14 33a18 18 0 0 1-14-33z" fill="#fff"/>
+            <g font-family="JetBrains Mono, monospace" font-size="13" font-weight="700" letter-spacing="1" text-anchor="middle"><text x="80" y="110" fill="var(--sm-black)">DAY SHIFT</text><text x="240" y="110" fill="#fff">NIGHT SHIFT</text></g>
+            <rect y="132" width="320" height="108" fill="#fff"/>
+            <g fill="var(--sm-gray-40)"><path d="M48 164m-5 0a5 5 0 1 0 10 0a5 5 0 1 0-10 0M39 187v-9a7 7 0 0 1 7-7h4a7 7 0 0 1 7 7v9z"/><path d="M70 164m-5 0a5 5 0 1 0 10 0a5 5 0 1 0-10 0M61 187v-9a7 7 0 0 1 7-7h4a7 7 0 0 1 7 7v9z"/><path d="M92 164m-5 0a5 5 0 1 0 10 0a5 5 0 1 0-10 0M83 187v-9a7 7 0 0 1 7-7h4a7 7 0 0 1 7 7v9z"/><path d="M114 164m-5 0a5 5 0 1 0 10 0a5 5 0 1 0-10 0M105 187v-9a7 7 0 0 1 7-7h4a7 7 0 0 1 7 7v9z"/></g>
+            <path d="M147 175h26m-8-8 8 8-8 8" fill="none" stroke="var(--sm-red)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            <g fill="var(--sm-red)"><path d="M206 148m-5 0a5 5 0 1 0 10 0a5 5 0 1 0-10 0M197 171v-9a7 7 0 0 1 7-7h4a7 7 0 0 1 7 7v9z"/><path d="M228 148m-5 0a5 5 0 1 0 10 0a5 5 0 1 0-10 0M219 171v-9a7 7 0 0 1 7-7h4a7 7 0 0 1 7 7v9z"/><path d="M250 148m-5 0a5 5 0 1 0 10 0a5 5 0 1 0-10 0M241 171v-9a7 7 0 0 1 7-7h4a7 7 0 0 1 7 7v9z"/><path d="M272 148m-5 0a5 5 0 1 0 10 0a5 5 0 1 0-10 0M263 171v-9a7 7 0 0 1 7-7h4a7 7 0 0 1 7 7v9z"/><path d="M206 180m-5 0a5 5 0 1 0 10 0a5 5 0 1 0-10 0M197 203v-9a7 7 0 0 1 7-7h4a7 7 0 0 1 7 7v9z"/><path d="M228 180m-5 0a5 5 0 1 0 10 0a5 5 0 1 0-10 0M219 203v-9a7 7 0 0 1 7-7h4a7 7 0 0 1 7 7v9z"/><path d="M250 180m-5 0a5 5 0 1 0 10 0a5 5 0 1 0-10 0M241 203v-9a7 7 0 0 1 7-7h4a7 7 0 0 1 7 7v9z"/><path d="M272 180m-5 0a5 5 0 1 0 10 0a5 5 0 1 0-10 0M263 203v-9a7 7 0 0 1 7-7h4a7 7 0 0 1 7 7v9z"/></g>
+            <text x="160" y="228" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700" letter-spacing="1" text-anchor="middle" fill="var(--sm-black)">DOUBLE THE TEAM</text>
+          </svg>
+        </div>
       </div>
-      <div class="timeline__item">
-        <div class="timeline__date">Today</div>
-        <div class="timeline__title">Into the next generation.</div>
-        <p class="text-muted">Under second-generation leadership, the business is guided by the founder's daughter, with his grandson gaining hands-on expertise across our machinery, building customer and new client relationships. Supported by a highly skilled, cross-trained team, we remain dedicated to our foundational standards while strategically planning for future industry advancements.</p>
+      <div class="timeline__item tl-row">
+        <div class="tl-copy">
+          <div class="timeline__date">Today</div>
+          <div class="timeline__title">Into the next generation.</div>
+          <p class="text-muted">Under second-generation leadership, the business is guided by the founder's daughter, with his grandson gaining hands-on expertise across our machinery, building customer and new client relationships. Supported by a highly skilled, cross-trained team, we remain dedicated to our foundational standards while strategically planning for future industry advancements.</p>
+        </div>
+        <div class="tl-pic"><img src="https://res.cloudinary.com/dsbllwpbh/image/upload/c_fill,ar_4:3/f_auto,q_auto,w_640/securitymolding/story/timeline-today-family" srcset="https://res.cloudinary.com/dsbllwpbh/image/upload/c_fill,ar_4:3/f_auto,q_auto,w_320/securitymolding/story/timeline-today-family 320w, https://res.cloudinary.com/dsbllwpbh/image/upload/c_fill,ar_4:3/f_auto,q_auto,w_640/securitymolding/story/timeline-today-family 640w, https://res.cloudinary.com/dsbllwpbh/image/upload/c_fill,ar_4:3/f_auto,q_auto,w_900/securitymolding/story/timeline-today-family 900w" sizes="(max-width: 760px) 90vw, 320px" width="640" height="480" loading="lazy" alt="A smiling young boy and an older man in a red shirt, arm in arm in front of a green lawn"></div>
       </div>
     </div>
   </div>
@@ -126,8 +160,8 @@
 <section class="keepsake" aria-labelledby="keepsake-title">
   <div class="container">
     <figure class="keepsake__frame">
-      <img src="https://res.cloudinary.com/dsbllwpbh/image/upload/f_auto,q_auto,w_1600/securitymolding/story/resin-board"
-           srcset="https://res.cloudinary.com/dsbllwpbh/image/upload/f_auto,q_auto,w_800/securitymolding/story/resin-board 800w, https://res.cloudinary.com/dsbllwpbh/image/upload/f_auto,q_auto,w_1200/securitymolding/story/resin-board 1200w, https://res.cloudinary.com/dsbllwpbh/image/upload/f_auto,q_auto,w_1600/securitymolding/story/resin-board 1600w, https://res.cloudinary.com/dsbllwpbh/image/upload/f_auto,q_auto,w_2400/securitymolding/story/resin-board 2400w"
+      <img src="https://res.cloudinary.com/dsbllwpbh/image/upload/a_180/f_auto,q_auto,w_1600/securitymolding/story/resin-board"
+           srcset="https://res.cloudinary.com/dsbllwpbh/image/upload/a_180/f_auto,q_auto,w_800/securitymolding/story/resin-board 800w, https://res.cloudinary.com/dsbllwpbh/image/upload/a_180/f_auto,q_auto,w_1200/securitymolding/story/resin-board 1200w, https://res.cloudinary.com/dsbllwpbh/image/upload/a_180/f_auto,q_auto,w_1600/securitymolding/story/resin-board 1600w, https://res.cloudinary.com/dsbllwpbh/image/upload/a_180/f_auto,q_auto,w_2400/securitymolding/story/resin-board 2400w"
            sizes="(max-width: 1240px) 100vw, 1200px" loading="lazy"
            alt="An oak-framed amber resin casting holding a dial caliper, wrenches, a brass key, springs, molded plastic parts, a runner with round molded discs, a Security Molding business card and a Security Molding key-chain canister, over old engineering drawings">
     </figure>
@@ -136,7 +170,7 @@
         <p class="eyebrow">Kept in amber</p>
         <h2 id="keepsake-title">Our history, set in&nbsp;resin.</h2>
       </div>
-      <p>A keepsake in our office holds the shop’s story in one frame: a dial caliper, wrenches and a brass key, springs and screws, runners and molded parts, our business card and a Security Molding key-chain canister, all cast in amber resin over old engineering drawings. The tools have changed since then. The care that goes into every part&nbsp;hasn’t.</p>
+      <p>A keepsake in our office holds the shop’s story in one frame: a dial caliper, wrenches, a brass key, springs and screws, runners and molded parts, our business card and a Security Molding key-chain canister, all cast in amber resin over old engineering drawings. The tools have changed since then. The care that goes into every part&nbsp;hasn’t.</p>
     </div>
   </div>
 </section>

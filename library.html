@@ -420,7 +420,7 @@
             '<img src="' + (it ? thumbOf(it, 'f_auto,q_auto,c_fill,ar_4:5,g_auto,w_128') : '') + '" alt="">' +
             '<div><p class="nm">' + (i === 0 ? '<small>Feature tile</small>' : '') + esc(it ? nameOf(it) : 'Removed part') +
               (ok ? '' : ' <span class="warn">· not approved, so it won’t show</span>') + '</p>' +
-              '<input class="pl-input" data-tag="' + i + '" maxlength="20" placeholder="Tag, e.g. 8.914 in" value="' + esc(p.tag) + '" aria-label="Optional tag for ' + esc(it ? nameOf(it) : 'part') + '"></div>' +
+              '<input class="pl-input" data-tag="' + i + '" maxlength="20" placeholder="Caption, e.g. Sweep Lock" value="' + esc(p.tag) + '" aria-label="Home page caption for ' + esc(it ? nameOf(it) : 'part') + '"></div>' +
             '<div class="mv"><button type="button" data-mv="' + i + ',-1" aria-label="Move up"' + (i ? '' : ' disabled') + '>' + UP + '</button>' +
               '<button type="button" data-mv="' + i + ',1" aria-label="Move down"' + (i < n - 1 ? '' : ' disabled') + '>' + DOWN + '</button>' +
               '<button type="button" data-rm="' + i + '" aria-label="Remove from home page">' + X + '</button></div>' +
