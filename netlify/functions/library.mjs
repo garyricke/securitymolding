@@ -10,10 +10,11 @@
      create { id, name, bg, clear, extra, width, height }  -> new item, AI cleanup starts
      rerun  { id, bg, clear, extra }                       -> new cleanup version
      reflect { id }                                        -> new version = shown version + floor reflection
-     update { id, name?, note?, status?, clean? }          -> edits / approve / hide
+     update { id, name?, note?, status?, clean?, info? }   -> edits / approve / hide / part information (/part-info)
      shorten { for, t, from, p:[ids] }                    -> { code } for securitymolding.com/s/<code>
      home    { parts:[{ id, tag }] }                       -> saves the home-page showcase (order matters)   */
 import { json, passwordOk, newId, cloudinary, signParams, getItem, putItem, listItems, cleanLink, shortLink, getHome, putHome } from '../lib/shared.mjs';
+import { DRAFTS, cleanInfo } from '../lib/part-drafts.mjs';
 
 const RAW_FOLDER = 'securitymolding/library-raw/';
 const STALL_MS = 16 * 60 * 1000; // background functions stop at 15 min
@@ -51,7 +52,7 @@ export default async (req) => {
           }
           return it;
         });
-        return json(200, { ok: true, cloud: cloudinary().cloud, items, home: await getHome() });
+        return json(200, { ok: true, cloud: cloudinary().cloud, items, home: await getHome(), drafts: DRAFTS });
       }
 
       case 'sign': {
@@ -102,6 +103,7 @@ export default async (req) => {
         if (!item) return json(404, { error: 'Not found' });
         if ('name' in b) item.name = clip(b.name, 80);
         if ('note' in b) item.note = clip(b.note, 400);
+        if ('info' in b) item.info = cleanInfo(b.info);
         if ('status' in b) {
           if (!['approved', 'review', 'hidden'].includes(b.status)) return json(400, { error: 'Bad status' });
           if (b.status === 'approved' && !item.clean) return json(400, { error: 'Nothing to approve yet.' });

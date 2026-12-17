@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Part Information · Security Molding (Internal)</title>
+<!-- Internal. Jeannie and Julian describe each approved part so the part finder (/match) can use it.
+     Saves to the part library through /api/library (update { info }). Drafts: netlify/lib/part-drafts.mjs -->
+<meta name="robots" content="noindex, nofollow">
+<link rel="canonical" href="https://securitymolding.com/part-info">
+<link rel="icon" type="image/svg+xml" href="assets/logo-security-molding-21spr2026.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/brand.css">
+<link rel="stylesheet" href="css/partlib.css">
+<style>
+  [hidden] { display: none !important; }
+  .pi { max-width: 1000px; }
+  .pi-top h2 { font-size: clamp(28px, 4.4vw, 42px); line-height: 1.1; letter-spacing: -.02em; margin: 0 0 var(--s-3); }
+  .pi-top p { font-size: 18px; line-height: 1.55; color: var(--sm-gray-80); max-width: 64ch; margin: 0 0 var(--s-3); }
+  .prog { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin: var(--s-5) 0 var(--s-6); }
+  .prog b { font-size: 17px; } .prog div { flex: 1 1 220px; height: 10px; border-radius: 9px; background: var(--sm-gray-20); overflow: hidden; } .prog i { display: block; height: 100%; width: 0; background: var(--sm-red); transition: width .3s; }
+  .p { background: #fff; border: 1px solid var(--sm-rule); border-radius: var(--r-md); margin-bottom: var(--s-3); }
+  .p__h { width: 100%; display: grid; grid-template-columns: 72px minmax(0,1fr) auto; gap: 16px; align-items: center; padding: 12px 16px 12px 12px; text-align: left; border-radius: var(--r-md); }
+  .p__h:hover b { color: var(--sm-red); } .p__h:focus-visible { outline: 3px solid var(--sm-sky); }
+  .p__h img { width: 72px; height: 72px; object-fit: cover; border-radius: 8px; border: 1px solid var(--sm-rule); }
+  .p__h b { display: block; font-size: 18px; line-height: 1.3; } .p__h span span { font-size: 14px; color: var(--sm-muted); overflow-wrap: anywhere; }
+  .st { font-size: 14px; font-weight: 700; border-radius: 999px; padding: 5px 12px; background: #FFF3CD; color: #6b4900; white-space: nowrap; } .st.ok { background: #DDF3E4; color: #11612E; }
+  .p__b { display: grid; grid-template-columns: 260px minmax(0,1fr); gap: var(--s-6); padding: var(--s-4) var(--s-5) var(--s-5) 12px; }
+  .p__b > img { width: 100%; border-radius: 8px; border: 1px solid var(--sm-rule); position: sticky; top: 76px; }
+  .p .pl-field { margin-bottom: var(--s-4); } .p .pl-field > span, .q { font-size: 15px; color: var(--sm-ink); font-weight: 700; } .p .pl-field small { display: block; font-size: 14px; line-height: 1.45; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-4); align-items: end; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 var(--s-4); } .chips label { position: relative; }
+  .chips input { position: absolute; inset: 0; opacity: 0; margin: 0; width: 100%; height: 100%; cursor: pointer; } .chips span { display: block; border: 1px solid var(--sm-gray-40); border-radius: 999px; padding: 8px 14px; font-size: 14px; font-weight: 600; }
+  .chips input:checked + span { background: var(--sm-black); border-color: var(--sm-black); color: #fff; } .chips input:focus-visible + span { outline: 3px solid var(--sm-sky); }
+  .need .pl-input { border-color: #d9a400; background: #FFFCF1; }
+  .p__f { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; margin-top: var(--s-5); } .p__f .msg { font-size: 14px; font-weight: 600; }
+  @media (max-width: 760px) { .p__b { grid-template-columns: minmax(0,1fr); padding: 4px 16px 20px; gap: var(--s-4); } .p__b > img { position: static; max-height: 300px; object-fit: contain; background: #f4f4f4; } .two { grid-template-columns: minmax(0,1fr); gap: 0; } .p__h { grid-template-columns: 60px minmax(0,1fr); } .p__h img { width: 60px; height: 60px; } .st { grid-column: 2; justify-self: start; } }
+</style>
+</head>
+<body>
+<header class="pl-bar">
+  <a class="pl-bar__home" href="/" aria-label="Security Molding home"><img src="assets/logo-security-molding-21spr2026.svg" alt=""></a>
+  <h1>Part Information</h1><span class="pl-bar__sp"></span>
+  <a class="pl-btn pl-btn--sm" href="match">Try the part finder</a>
+</header>
+<main class="pl-wrap pi">
+  <div class="pi-top">
+    <h2>Tell us about your&nbsp;parts</h2>
+    <p>The part finder can only suggest a part if it knows what the part does. AI wrote a first draft from each photo. You know the real story, so please fix what's wrong and fill in what's&nbsp;missing.</p>
+    <p>The yellow boxes are things a photo can't show, like material and size. Skip anything you're not sure&nbsp;of.</p>
+  </div>
+  <div class="prog"><b id="cnt">Loading…</b><div><i id="bar"></i></div></div>
+  <div id="list"></div>
+</main>
+<script src="js/partlib.js"></script>
+<script>
+(function () {
+  var L = window.PartLib, esc = L.esc, list = document.getElementById('list'), items = [], drafts = {};
+  var FEATURES = ['Snap fit', 'Flexes and springs back', 'Moving part', 'Assembled', 'Metal fastener', 'Comes as a kit', 'Screw holes', 'Press fit', 'Clear', 'Textured surface', 'Bright molded-in color', 'Ribbed for strength', 'Thin walls', 'Very small', 'Tight fit needed', 'Used outdoors'];
+  var info = function (it) { return it.info || Object.assign({ name: it.name || '', what: '', use: '', features: [], words: '', material: '', size: '', proud: '', show: 'ask', favorite: false, checked: false }, drafts[it.id]); };
+  function count() {
+    var n = items.filter(function (i) { return info(i).checked; }).length;
+    document.getElementById('cnt').textContent = n + ' of ' + items.length + ' parts done';
+    document.getElementById('bar').style.width = (items.length ? n / items.length * 100 : 0) + '%';
+  }
+  function head(it) {
+    var i = info(it);
+    return '<button type="button" class="p__h" aria-expanded="false"><img src="' + L.img(it.clean, 'c_fill,g_center,w_144,h_144,f_auto,q_auto') + '" alt="" loading="lazy"><span><b>' + esc(i.name || 'Unnamed part') + '</b><span>' + esc(it.name || '') + '</span></span><span class="st' + (i.checked ? ' ok' : '') + '">' + (i.checked ? 'Done' : 'Needs you') + '</span></button>';
+  }
+  function body(it) {
+    var i = info(it), opts = FEATURES.concat(i.features.filter(function (f) { return FEATURES.indexOf(f) < 0; }));
+    var field = function (k, label, hint, area) {
+      var need = (k === 'material' || k === 'size' || k === 'use') && !i[k] ? ' need' : '';
+      return '<label class="pl-field' + need + '"><span>' + label + (hint ? ' <small>' + hint + '</small>' : '') + '</span>' + (area ? '<textarea class="pl-input" name="' + k + '" rows="2">' + esc(i[k]) + '</textarea>' : '<input class="pl-input" name="' + k + '" value="' + esc(i[k]) + '">') + '</label>';
+    };
+    var radio = function (v, t) { return '<label><input type="radio" name="show" value="' + v + '"' + (i.show === v ? ' checked' : '') + '><span>' + t + '</span></label>'; };
+    return '<form class="p__b"><img src="' + L.img(it.clean, 'f_auto,q_auto,w_560') + '" alt="' + esc(i.name) + '"><div>' +
+      field('name', 'What would a customer call it?', 'Plain words, not the part number.') +
+      field('what', 'What does it do?', 'One or two sentences.', 1) +
+      field('use', 'Where is it used?', 'Window screens, RVs, appliances…') +
+      '<div class="two">' + field('material', 'What is it made of?') + field('size', 'About how big is it?') + '</div>' +
+      '<p class="q" style="margin:0">What does it show off?</p><div class="chips">' + opts.map(function (f) { return '<label><input type="checkbox" name="features" value="' + esc(f) + '"' + (i.features.indexOf(f) > -1 ? ' checked' : '') + '><span>' + esc(f) + '</span></label>'; }).join('') + '</div>' +
+      field('proud', 'What was hard about it, or what are you proud of?', 'A tricky shape, a fast turnaround, a problem you solved. This could be a podcast story too.', 1) +
+      field('words', 'What words might someone search for?', 'Separate them with commas.') +
+      '<p class="q" style="margin:0">Can we show it to visitors?</p><div class="chips">' + radio('yes', 'Yes') + radio('ask', 'Need to ask the customer') + radio('no', 'No') + '</div>' +
+      '<label class="pl-check"><input type="checkbox" name="favorite"' + (i.favorite ? ' checked' : '') + '> This is one of our favorites</label>' +
+      '<div class="p__f"><button class="pl-btn pl-btn--red" type="submit">Save and mark done</button><button class="pl-btn" type="button" data-later>Save for later</button><span class="msg" role="status"></span></div></div></form>';
+  }
+  function save(it, form, done) {
+    var d = new FormData(form), v = { features: d.getAll('features'), favorite: d.has('favorite'), show: d.get('show') || 'ask', checked: done };
+    ['name', 'what', 'use', 'material', 'size', 'proud', 'words'].forEach(function (k) { v[k] = d.get(k); });
+    var msg = form.querySelector('.msg'), btns = form.querySelectorAll('.p__f button');
+    msg.style.color = ''; msg.textContent = 'Saving…'; btns.forEach(function (b) { b.disabled = true; });
+    return L.call('update', { id: it.id, info: v }).then(function (r) {
+      it.info = r.item.info; count();
+      var el = form.closest('.p'); el.querySelector('.p__h').outerHTML = head(it); msg.textContent = 'Saved';
+      btns.forEach(function (b) { b.disabled = false; });
+      if (done) { form.remove(); var nx = [].find.call(list.children, function (c) { return !info(items.find(function (x) { return x.id === c.dataset.id; })).checked; }); if (nx) { toggle(nx, true); nx.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }
+      else el.querySelector('.p__h').setAttribute('aria-expanded', 'true');
+    }, function (e) { btns.forEach(function (b) { b.disabled = false; }); msg.style.color = '#8E0000'; msg.textContent = 'Not saved. ' + e.message; });
+  }
+  function toggle(el, on) {
+    var it = items.find(function (x) { return x.id === el.dataset.id; }), f = el.querySelector('form');
+    if (on === undefined) on = !f || f.hidden;
+    if (!f && on) { el.insertAdjacentHTML('beforeend', body(it)); f = el.querySelector('form');
+      f.addEventListener('submit', function (e) { e.preventDefault(); save(it, f, true); });
+      f.querySelector('[data-later]').addEventListener('click', function () { save(it, f, false); });
+    } else if (f) f.hidden = !on;
+    el.querySelector('.p__h').setAttribute('aria-expanded', String(on));
+  }
+  list.addEventListener('click', function (e) { var h = e.target.closest('.p__h'); if (h) toggle(h.parentNode); });
+  L.login(function () {
+    L.call('list').then(function (j) {
+      drafts = j.drafts || {};
+      items = j.items.filter(function (i) { return i.status === 'approved' && i.clean; });
+      list.innerHTML = items.map(function (it) { return '<article class="p" style="scroll-margin-top:72px" data-id="' + it.id + '">' + head(it) + '</article>'; }).join('');
+      count();
+      var first = [].find.call(list.children, function (c) { return !info(items.find(function (x) { return x.id === c.dataset.id; })).checked; }); if (first) toggle(first, true);
+    }, function (e) { document.getElementById('cnt').textContent = 'Could not load the parts. ' + e.message; });
+  });
+})();
+</script>
+</body>
+</html>

@@ -54,6 +54,30 @@
       icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>'
     },
     {
+      href: 'match',
+      label: 'Part Finder (concept)',
+      desc: 'Describe a part, see ones like it',
+      icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>'
+    },
+    {
+      href: 'part-info',
+      label: 'Part Information',
+      desc: 'Tell the finder what each part does',
+      icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/></svg>'
+    },
+    {
+      href: 'podcast',
+      label: 'One Word: Plastics (concept)',
+      desc: 'Podcast page and sample episode',
+      icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13a8 8 0 0 1 16 0M4 13v5h3v-6H4zM20 13v5h-3v-6h3z"/></svg>'
+    },
+    {
+      href: 'record',
+      label: 'Tell a Part Story (concept)',
+      desc: 'Record or choose audio for an episode',
+      icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>'
+    },
+    {
       href: 'library',
       label: 'Part Library',
       desc: 'Cleaned part photos — approve, then build a prospect link',

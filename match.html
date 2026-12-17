@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Find Parts Like Yours — Security Molding</title>
+<!-- CONCEPT (Dec 2026). The part search is real (/api/match). The call booking is a working-looking
+     mock-up: it sends nothing and says so. Before this page is public: connect a calendar and Zoom,
+     deliver the request by email, then remove the concept ribbon, the "preview" notes and noindex. -->
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Describe the part you're thinking about and see real parts from our shop that work in a similar way.">
+<link rel="canonical" href="https://securitymolding.com/match">
+<link rel="icon" type="image/svg+xml" href="assets/logo-security-molding-21spr2026.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/brand.css">
+<script src="js/site-gate.js"></script>
+<style>
+  .nav-cta { display:inline-flex; align-items:center; gap:var(--s-2); padding:9px 16px; border-radius:999px; background:var(--sm-red); color:#fff !important; font-weight:600; font-size:14px; border:none !important; }
+  .nav-cta:hover { background:var(--sm-red-deep); }
+  .foot-grid { display:grid; grid-template-columns:2fr 1fr 1fr; gap:var(--s-7); }
+  .foot-col h5 { color:#fff; font-family:var(--f-mono); font-size:12px; letter-spacing:.12em; text-transform:uppercase; margin:0 0 var(--s-4); }
+  .foot-col a { display:block; margin-bottom:var(--s-2); font-size:14px; }
+  @media (max-width:700px){ .foot-grid{ grid-template-columns:1fr; } }
+  h1, h2, h3 { text-wrap: balance; }
+  p, li, figcaption { text-wrap: pretty; }
+  [hidden] { display: none !important; }
+  .ribbon { background: #FFF3CD; color: #5c3f00; font-size: 14px; text-align: center; padding: 9px 16px; }
+  .ribbon a { color: inherit; font-weight: 700; text-decoration: underline; border: 0; }
+
+  .m-hero { background: var(--sm-black); color: #fff; padding: clamp(44px, 7vw, 84px) 0 clamp(48px, 7vw, 88px); }
+  .m-hero__in { max-width: 860px; margin: 0 auto; padding: 0 var(--s-5); }
+  .m-hero h1 { color: #fff; font-size: clamp(34px, 5.6vw, 60px); line-height: 1.05; letter-spacing: -.025em; margin: 0 0 var(--s-4); }
+  .m-hero .lede { color: rgba(255,255,255,.78); font-size: clamp(17px, 2vw, 20px); margin: 0 0 var(--s-6); max-width: 58ch; }
+  .ask { background: #fff; color: var(--sm-ink); border-radius: var(--r-lg); padding: clamp(18px, 3vw, 28px); }
+  .ask label, .bk label.l { display: block; font-weight: 700; font-size: 15px; margin-bottom: 6px; }
+  .ask label small, .bk label.l small { font-weight: 400; color: var(--sm-muted); }
+  .inp { width: 100%; font: inherit; font-size: 16px; padding: 12px 14px; color: var(--sm-ink); background: #fff; border: 1px solid var(--sm-gray-40); border-radius: 8px; }
+  .inp:focus { outline: none; border-color: var(--sm-red); box-shadow: 0 0 0 3px var(--sm-red-soft); }
+  textarea.inp { min-height: 112px; resize: vertical; font-size: 18px; line-height: 1.45; }
+  .ask__opt { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s-4); margin-top: var(--s-4); }
+  .ask__go { display: flex; align-items: center; gap: var(--s-5); margin-top: var(--s-5); }
+  .ask__go p { margin: 0; font-size: 14px; color: var(--sm-gray-60); }
+  .btn { white-space: nowrap; } .btn[disabled] { opacity: .5; cursor: not-allowed; }
+  .go { font-size: 17px; padding: 14px 28px; }
+  .tries { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: var(--s-5); font-size: 15px; color: rgba(255,255,255,.7); }
+  .tries button { border: 1px solid rgba(255,255,255,.32); color: #fff; border-radius: 999px; padding: 8px 14px; font-size: 14px; text-align: left; }
+  .tries button:hover { background: #fff; color: var(--sm-ink); }
+  .err { color: var(--sm-red-deep); font-weight: 600; margin: var(--s-3) 0 0; }
+
+  .res { max-width: 1160px; margin: 0 auto; padding: clamp(44px, 6vw, 80px) var(--s-5); scroll-margin-top: 70px; }
+  .res__top { max-width: 780px; margin-bottom: var(--s-7); }
+  .res__top h2 { font-size: clamp(30px, 4.4vw, 46px); line-height: 1.1; letter-spacing: -.02em; margin: 0 0 var(--s-4); }
+  .res__top p { font-size: 19px; line-height: 1.55; color: var(--sm-gray-80); margin: 0; }
+  .you { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: baseline; margin: 0 0 var(--s-5) !important; font-size: 16px !important; color: var(--sm-gray-60) !important; }
+  .you q { color: var(--sm-ink); overflow-wrap: anywhere; } .you button { color: var(--sm-red); font-weight: 700; text-decoration: underline; padding: 4px 0; }
+  .grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: clamp(28px, 3vw, 44px) clamp(18px, 2.4vw, 32px); }
+  .grid[data-n="4"] { grid-template-columns: repeat(4, minmax(0,1fr)); }
+  .mp { margin: 0; }
+  .mp__img { width: 100%; display: block; aspect-ratio: 4/5; object-fit: cover; border-radius: var(--r-md); border: 1px solid var(--sm-rule); background: #f4f4f4; }
+  .mp__img--dark { background: #0a0a0a; border-color: #0a0a0a; }
+  .mp h3 { font-size: 21px; line-height: 1.25; margin: var(--s-4) 0 6px; }
+  .mp p { margin: 0; font-size: 16px; line-height: 1.55; color: var(--sm-gray-80); }
+  .favs h3.favs__h { font-size: 26px; margin: var(--s-8) 0 var(--s-5); }
+  .favs--first h3.favs__h { margin-top: 0; }
+  .sk { border-radius: var(--r-md); aspect-ratio: 4/5; background: linear-gradient(90deg, #eceef1 0%, #f8f8f9 50%, #eceef1 100%); background-size: 200% 100%; animation: sk 1.3s linear infinite; }
+  @keyframes sk { to { background-position: -200% 0; } }
+
+  .talk { background: var(--sm-gray-10); scroll-margin-top: 60px; }
+  .talk__in { max-width: 1160px; margin: 0 auto; padding: clamp(44px, 6vw, 80px) var(--s-5); }
+  .talk__who { display: flex; align-items: center; gap: var(--s-5); margin-bottom: var(--s-6); }
+  .talk__who img { width: 112px; height: 112px; border-radius: 50%; flex: none; }
+  .talk__who h2 { font-size: clamp(28px, 4vw, 40px); line-height: 1.12; letter-spacing: -.02em; margin: 0 0 6px; }
+  .talk__who p { margin: 0; font-size: 18px; color: var(--sm-gray-80); }
+  .bk { background: #fff; border-radius: var(--r-lg); display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); }
+  .bk > div { padding: clamp(20px, 3vw, 36px); } .bk > div + div { border-left: 1px solid var(--sm-rule); }
+  .bk h3 { font-size: 20px; margin: 0 0 var(--s-4); }
+  .cal__top { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--s-3); font-weight: 700; font-size: 17px; }
+  .cal__top button { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; } .cal__top button:hover:not([disabled]) { background: var(--sm-gray-10); } .cal__top button[disabled] { opacity: .25; cursor: default; }
+  .cal__top svg { width: 22px; height: 22px; }
+  .cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
+  .cal span { font-size: 12px; color: var(--sm-muted); padding: 4px 0; }
+  .cal button { aspect-ratio: 1; max-height: 52px; width: 100%; border-radius: 10px; font-size: 16px; font-weight: 700; color: var(--sm-red-deep); background: var(--sm-red-soft); }
+  .cal button:hover:not([disabled]) { background: #efcaca; }
+  .cal button[disabled] { background: none; color: var(--sm-gray-60); font-weight: 400; cursor: default; opacity: .6; }
+  .cal button[aria-pressed="true"] { background: var(--sm-red); color: #fff; }
+  .times { margin-top: var(--s-5); } .times p { margin: 0 0 var(--s-3); font-size: 15px; color: var(--sm-gray-80); }
+  .times div { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .times button { border: 1px solid var(--sm-gray-40); border-radius: 8px; padding: 11px 4px; font-weight: 600; font-size: 15px; } .times button:hover { border-color: var(--sm-ink); }
+  .times button[aria-pressed="true"] { background: var(--sm-red); border-color: var(--sm-red); color: #fff; }
+  .bk .f { margin-bottom: var(--s-4); } .f2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-4); }
+  .thumbs { display: flex; flex-wrap: wrap; gap: 8px; }
+  .thumbs label { position: relative; cursor: pointer; }
+  .thumbs input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+  .thumbs img { width: 64px; height: 64px; object-fit: cover; border-radius: 8px; border: 2px solid var(--sm-rule); opacity: .4; }
+  .thumbs input:checked + img { border-color: var(--sm-red); opacity: 1; } .thumbs input:focus-visible + img { outline: 3px solid var(--sm-sky); }
+  .when { background: var(--sm-gray-10); border-radius: 8px; padding: 12px 14px; margin: 0 0 var(--s-4); font-weight: 600; }
+  .bk .btn { width: 100%; justify-content: center; }
+  .fine { font-size: 14px; color: var(--sm-gray-60); margin: var(--s-3) 0 0; }
+
+  .done { background: #fff; border-radius: var(--r-lg); padding: clamp(22px, 4vw, 44px); }
+  .done h3 { font-size: clamp(26px, 3.4vw, 36px); line-height: 1.15; margin: 0 0 var(--s-3); }
+  .done > p { font-size: 18px; margin: 0 0 var(--s-5); color: var(--sm-gray-80); max-width: 62ch; }
+  .note { background: #FFF3CD; color: #5c3f00; border-radius: 8px; padding: 12px 16px; font-weight: 600; margin: 0 0 var(--s-6); }
+  .mail { border: 1px solid var(--sm-rule); border-radius: var(--r-md); overflow: hidden; max-width: 720px; }
+  .mail__h { background: var(--sm-gray-10); padding: 14px 20px; font-size: 15px; line-height: 1.6; } .mail__h b { display: block; font-size: 18px; }
+  .mail__b { padding: 20px; } .mail dl { display: grid; grid-template-columns: 110px minmax(0,1fr); gap: 10px 14px; margin: 0; font-size: 16px; } .mail dt { color: var(--sm-muted); } .mail dd { margin: 0; overflow-wrap: anywhere; }
+  .mail ul { list-style: none; padding: 0; margin: var(--s-5) 0 0; display: grid; gap: var(--s-4); } .mail li { display: grid; grid-template-columns: 72px minmax(0,1fr); gap: 14px; font-size: 15px; line-height: 1.5; } .mail li img { width: 72px; height: 72px; object-fit: cover; border-radius: 8px; border: 1px solid var(--sm-rule); } .mail li b { display: block; }
+  .done__a { display: flex; flex-wrap: wrap; gap: var(--s-3); margin-top: var(--s-6); }
+
+  @media (max-width: 820px) { .grid, .grid[data-n] { grid-template-columns: repeat(2, minmax(0,1fr)); } .bk { grid-template-columns: minmax(0,1fr); } .bk > div + div { border-left: 0; border-top: 1px solid var(--sm-rule); } }
+  @media (max-width: 600px) {
+    .ask__opt, .f2 { grid-template-columns: minmax(0,1fr); gap: var(--s-3); } .ask__go { flex-direction: column; align-items: stretch; gap: var(--s-3); } .ask__go .btn { justify-content: center; }
+    .grid, .grid[data-n] { grid-template-columns: minmax(0,1fr); } .talk__who { align-items: flex-start; gap: var(--s-4); } .talk__who img { width: 76px; height: 76px; }
+    .mail dl { grid-template-columns: minmax(0,1fr); gap: 2px; } .mail dd { margin-bottom: 10px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .sk { animation: none; } }
+</style>
+</head>
+<body>
+
+<div class="ribbon"><b>Concept to try out.</b> The part search is real. The call booking is a preview and doesn't send&nbsp;anything.</div>
+
+<nav class="site-nav">
+  <div class="site-nav__inner">
+    <a class="site-nav__brand" href="index.html"><img src="assets/logo-security-molding-21spr2026.svg" alt="Security Molding"><span>Security <b>Molding</b></span></a>
+    <div class="site-nav__links" style="align-items:center;">
+      <a href="capabilities.html">Capabilities</a>
+      <a href="assemblies.html">Assemblies</a>
+      <a href="industries.html">Industries</a>
+      <a href="why.html">Why Us</a>
+      <a href="story.html">Our Story</a>
+      <a href="quote.html" class="nav-cta">Request a Quote</a>
+    </div>
+  </div>
+</nav>
+
+<header class="m-hero">
+  <div class="m-hero__in">
+    <h1>What are you thinking of&nbsp;making?</h1>
+    <p class="lede">Describe your part in your own words. We'll show you real parts from our shop that work in a similar way, and tell you why we picked&nbsp;them.</p>
+    <form class="ask" id="ask" novalidate>
+      <label for="text">Your part</label>
+      <textarea class="inp" id="text" name="text" maxlength="1200" required placeholder="What does it do? Where does it go? Does it snap, turn, slide or hold something?"></textarea>
+      <div class="ask__opt">
+        <div><label for="use">Where it's used <small>(optional)</small></label><input class="inp" id="use" name="use" maxlength="120" placeholder="On a window frame"></div>
+        <div><label for="material">Material <small>(optional)</small></label><input class="inp" id="material" name="material" maxlength="60" placeholder="Not sure is fine"></div>
+        <div><label for="qty">How many <small>(optional)</small></label><input class="inp" id="qty" name="qty" maxlength="60" placeholder="20,000 a year"></div>
+      </div>
+      <div class="ask__go">
+        <button class="btn btn--primary go" type="submit" id="go">Show me parts</button>
+        <p>AI reads what you type to find parts, so please leave out anything&nbsp;confidential.</p>
+      </div>
+      <p class="err" id="askErr" role="alert" hidden></p>
+    </form>
+    <div class="tries" id="tries"><span>Or try one:</span>
+      <button type="button">A latch that snaps a toolbox lid shut</button>
+      <button type="button">A clear cover for an LED light</button>
+      <button type="button">A 12-foot kayak</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="res" id="res" aria-live="polite" hidden></section>
+
+  <section class="talk" id="talk" hidden>
+    <div class="talk__in">
+      <div class="talk__who">
+        <img src="https://res.cloudinary.com/dsbllwpbh/image/upload/c_crop,w_860,h_860,x_195,y_50/c_scale,w_240/f_auto,q_auto/securitymolding/team/jeannie-portrait" width="112" height="112" alt="Jeannie Ricke">
+        <div><h2 id="talkH">Want to talk it&nbsp;through?</h2><p id="talkP">Pick a time for a Zoom call with Jeannie. We'll have your description and these parts in front of&nbsp;us.</p></div>
+      </div>
+      <form class="bk" id="bk" novalidate>
+        <div>
+          <h3>Pick a day and time</h3>
+          <div class="cal__top">
+            <button type="button" id="prev" aria-label="Earlier month"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+            <span id="mon" aria-live="polite"></span>
+            <button type="button" id="next" aria-label="Later month"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+          </div>
+          <div class="cal" id="cal"></div>
+          <div class="times" id="times"></div>
+        </div>
+        <div>
+          <h3>Tell us who you are</h3>
+          <p class="when" id="when">Pick a day and time to get&nbsp;started.</p>
+          <div class="f2">
+            <div class="f"><label class="l" for="b-name">Name</label><input class="inp" id="b-name" name="name" autocomplete="name" required></div>
+            <div class="f"><label class="l" for="b-company">Company <small>(optional)</small></label><input class="inp" id="b-company" name="company" autocomplete="organization"></div>
+          </div>
+          <div class="f2">
+            <div class="f"><label class="l" for="b-email">Email</label><input class="inp" id="b-email" name="email" type="email" autocomplete="email" required></div>
+            <div class="f"><label class="l" for="b-phone">Phone <small>(optional)</small></label><input class="inp" id="b-phone" name="phone" type="tel" autocomplete="tel"></div>
+          </div>
+          <div class="f"><label class="l" for="b-note">Anything else? <small>(optional)</small></label><textarea class="inp" id="b-note" name="note" style="min-height:72px;font-size:16px"></textarea></div>
+          <div class="f"><label class="l">Parts to talk about <small>(tap to leave one out)</small></label><div class="thumbs" id="thumbs"></div></div>
+          <button class="btn btn--primary go" type="submit">Request this call</button>
+          <p class="err" id="bkErr" role="alert" hidden></p>
+          <p class="fine">Preview only. This doesn't send anything&nbsp;yet.</p>
+        </div>
+      </form>
+      <div class="done" id="done" tabindex="-1" hidden></div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div class="container">
+    <div class="foot-grid">
+      <div class="foot-col">
+        <a class="site-nav__brand" href="index.html" style="color:#fff; margin-bottom:var(--s-4);"><img src="assets/logo-security-molding-21spr2026-onblack.svg" alt="Security Molding" style="width:96px;height:auto;"><span style="color:#fff;">Security <b style="color:var(--sm-red);">Molding</b></span></a>
+        <p style="color:var(--sm-gray-40); font-size:14px; max-width:38ch;">Family-run custom plastic injection molding and assemblies since 1972. We'll take care of it.</p>
+      </div>
+      <div class="foot-col"><h5>Explore</h5><a href="capabilities.html">Capabilities</a><a href="assemblies.html">Assemblies</a><a href="industries.html">Industries</a><a href="why.html">Why Us</a><a href="story.html">Our Story</a></div>
+      <div class="foot-col"><h5>Get in touch</h5><a href="quote.html">Request a quote</a><a href="tel:+16305438607">630-543-8607</a><a href="mailto:jeannie@securitymolding.com">jeannie@securitymolding.com</a><span style="color:var(--sm-gray-40); font-size:14px;">255 Factory Road<br>Addison, IL 60101</span></div>
+    </div>
+    <div style="border-top:1px solid rgba(255,255,255,.1); margin-top:var(--s-7); padding-top:var(--s-5); color:var(--sm-gray-60); font-size:13px;">© 1972–2026 Security Molding. All rights reserved.</div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  // No widows: keep the last two words together.
+  var nb = function (s) { s = esc(s).trim(); var i = s.lastIndexOf(' '); return i > 0 && s.length - i <= 16 ? s.slice(0, i) + '&nbsp;' + s.slice(i + 1) : s; };
+  var cloud = 'dsbllwpbh', last = null, asked = null, run = 0;
+  var src = function (p, t) { return 'https://res.cloudinary.com/' + cloud + '/image/upload/' + t + '/f_auto,q_auto/' + p.img; };
+
+  /* ---------- 1. Search ---------- */
+  var res = $('res'), talk = $('talk');
+  function mp(p) {
+    // Wide photos are padded so the part isn't cut off; tall ones are trimmed a little.
+    var fit = p.w > p.h ? 'c_pad,b_auto:border,ar_4:5,w_' : 'c_fill,g_center,ar_4:5,w_';
+    var t = function (w) { return src(p, fit + w); };
+    return '<figure class="mp"><img class="mp__img' + (p.bg === 'black' ? ' mp__img--dark' : '') + '" src="' + t(720) + '" srcset="' + t(480) + ' 480w, ' + t(720) + ' 720w, ' + t(1100) + ' 1100w" sizes="(max-width: 600px) 92vw, (max-width: 820px) 46vw, 370px" alt="' + esc(p.name) + '">' +
+      '<figcaption><h3>' + nb(p.name) + '</h3><p>' + nb(p.why) + '</p></figcaption></figure>';
+  }
+  var grid = function (l) { return '<div class="grid" data-n="' + l.length + '">' + l.map(mp).join('') + '</div>'; };
+  var you = function (a) { return '<p class="you"><span>You asked about <q>' + esc(a.text.length > 160 ? a.text.slice(0, 160).trim() + '…' : a.text) + '</q></span><button type="button" data-edit>Change&nbsp;it</button></p>'; };
+
+  function search() {
+    var a = { text: $('text').value.trim(), use: $('use').value, material: $('material').value, qty: $('qty').value };
+    $('askErr').hidden = !!a.text;
+    if (!a.text) { $('askErr').textContent = 'Tell us a little about the part first.'; $('text').focus(); return; }
+    var me = ++run; asked = a; $('go').disabled = true; $('go').textContent = 'Looking…'; talk.hidden = true;
+    res.hidden = false;
+    res.innerHTML = '<div class="res__top">' + you(a) + '<h2>Looking through our&nbsp;parts…</h2></div><div class="grid" data-n="3" aria-hidden="true">' + '<div class="mp"><div class="sk"></div></div>'.repeat(3) + '</div>';
+    res.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    fetch('/api/match', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(a) })
+      .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error); return j; }); })
+      .then(function (j) { if (me === run) show(j); }, function () { return backup(me); })
+      .then(function () { if (me === run) { $('go').disabled = false; $('go').textContent = 'Show me parts'; } });
+  }
+  // If the search itself is down, still show the home-page parts.
+  function backup(me) {
+    return fetch('/api/home').then(function (r) { return r.json(); }).then(function (h) {
+      if (me !== run) return;
+      show({ fit: 'down', headline: 'Our part search is taking a break.', message: 'We couldn’t look up your part just now, but we’d still like to hear about it.', parts: [], cloud: h.cloud,
+        favorites: h.parts.slice(0, 6).map(function (p) { return { id: p.id, name: p.tag || p.name, img: p.img, bg: p.bg, why: '' }; }) });
+    }).catch(function () {
+      if (me === run) res.innerHTML = '<div class="res__top"><h2>We couldn’t load our&nbsp;parts.</h2><p>Please try again, or call us at <a href="tel:+16305438607">630&#8209;543&#8209;8607</a>.</p></div>';
+    });
+  }
+  function show(j) {
+    last = j; cloud = j.cloud || cloud;
+    var away = !j.parts.length;
+    res.innerHTML = '<div class="res__top">' + you(asked) + '<h2>' + nb(j.headline) + '</h2><p>' + nb(j.message) + '</p></div>' +
+      (j.parts.length ? grid(j.parts) : '') +
+      (j.favorites.length ? '<div class="favs' + (away ? ' favs--first' : '') + '"><h3 class="favs__h">' + (away ? 'Here are some of our favorite&nbsp;parts' : 'A few more of our&nbsp;favorites') + '</h3>' + grid(j.favorites) + '</div>' : '');
+    $('talkH').innerHTML = j.fit === 'none' ? 'Would you still like to&nbsp;talk?' : 'Want to talk it&nbsp;through?';
+    $('talkP').innerHTML = j.fit === 'none' ? 'You may have other parts we can help with. Pick a time for a Zoom call with&nbsp;Jeannie.' : 'Pick a time for a Zoom call with Jeannie. We’ll have your description and these parts in front of&nbsp;us.';
+    $('thumbs').innerHTML = j.parts.concat(j.favorites).map(function (p, i) {
+      return '<label title="' + esc(p.name) + '"><input type="checkbox" value="' + i + '" aria-label="' + esc(p.name) + '"' + (j.parts.length && i >= j.parts.length ? '' : ' checked') + '><img src="' + src(p, 'c_fill,g_auto,w_128,h_128') + '" width="64" height="64" alt=""></label>';
+    }).join('');
+    $('bk').hidden = false; $('done').hidden = true; talk.hidden = false;
+  }
+  $('ask').addEventListener('submit', function (e) { e.preventDefault(); search(); });
+  $('text').addEventListener('keydown', function (e) { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) search(); });
+  $('tries').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; $('text').value = b.textContent; $('use').value = $('material').value = $('qty').value = ''; search(); });
+  res.addEventListener('click', function (e) { if (e.target.closest('[data-edit]')) { $('text').focus(); window.scrollTo({ top: 0, behavior: 'smooth' }); } });
+
+  /* ---------- 2. Booking (mock-up: open times are made up, nothing is sent) ---------- */
+  var now = new Date(), today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  var view = new Date(today.getFullYear(), today.getMonth(), 1), day = null, time = null;
+  var limit = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 60);
+  var TIMES = ['9:00 AM', '9:30 AM', '10:00 AM', '10:30 AM', '11:00 AM', '1:00 PM', '1:30 PM', '2:00 PM', '3:00 PM', '3:30 PM'];
+  var CLOSED = { '11-24': 1, '11-25': 1, '11-31': 1, '0-1': 1 };
+  var open = function (d) { return d > today && d <= limit && d.getDay() % 6 && !CLOSED[d.getMonth() + '-' + d.getDate()]; };
+  var slots = function (d) { return TIMES.filter(function (t, i) { return (d.getDate() * 7 + i * 5 + d.getMonth()) % 3; }); };
+  var fmt = function (d, o) { return d.toLocaleDateString('en-US', o); };
+  var nbAll = function (s) { return esc(s).replace(/ /g, '&nbsp;'); };
+  var monthHas = function (v) { for (var i = 1; i <= 31; i++) { var d = new Date(v.getFullYear(), v.getMonth(), i); if (d.getMonth() === v.getMonth() && open(d)) return true; } return false; };
+  function cal() {
+    $('mon').textContent = fmt(view, { month: 'long', year: 'numeric' });
+    var h = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(function (x) { return '<span>' + x + '</span>'; }).join('') + '<i></i>'.repeat(view.getDay());
+    for (var i = 1; ; i++) {
+      var d = new Date(view.getFullYear(), view.getMonth(), i); if (d.getMonth() !== view.getMonth()) break;
+      h += '<button type="button" data-d="' + i + '"' + (open(d) ? '' : ' disabled') + ' aria-pressed="' + (!!day && +d === +day) + '" aria-label="' + fmt(d, { weekday: 'long', month: 'long', day: 'numeric' }) + '">' + i + '</button>';
+    }
+    $('cal').innerHTML = h;
+    $('prev').disabled = view <= today; $('next').disabled = new Date(view.getFullYear(), view.getMonth() + 1, 1) > limit;
+  }
+  function times() {
+    $('times').innerHTML = day ? '<p>Open times on ' + nbAll(fmt(day, { weekday: 'long', month: 'short', day: 'numeric' })) + ', Central&nbsp;Time</p><div>' + slots(day).map(function (t) { return '<button type="button" aria-pressed="' + (t === time) + '">' + t.replace(' ', '&nbsp;') + '</button>'; }).join('') + '</div>' : '';
+    $('when').innerHTML = day && time ? whenText() : day ? 'Now pick a&nbsp;time.' : 'Pick a day and time to get&nbsp;started.';
+  }
+  var whenText = function () { return fmt(day, { weekday: 'long' }) + ', ' + nbAll(fmt(day, { month: 'long', day: 'numeric' })) + ' at&nbsp;' + time.replace(' ', '&nbsp;') + '&nbsp;Central'; };
+  if (!monthHas(view)) view = new Date(view.getFullYear(), view.getMonth() + 1, 1);
+  $('prev').onclick = function () { view = new Date(view.getFullYear(), view.getMonth() - 1, 1); cal(); };
+  $('next').onclick = function () { view = new Date(view.getFullYear(), view.getMonth() + 1, 1); cal(); };
+  $('cal').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b || b.disabled) return; day = new Date(view.getFullYear(), view.getMonth(), +b.dataset.d); time = null; cal(); times(); $('cal').querySelector('[aria-pressed="true"]').focus(); });
+  $('times').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; time = b.textContent.replace(/\u00a0/g, ' '); times(); $('times').querySelector('[aria-pressed="true"]').focus(); });
+  cal(); times();
+
+  $('bk').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var v = {}; ['name', 'company', 'email', 'phone', 'note'].forEach(function (k) { v[k] = $('b-' + k).value.trim(); });
+    var bad = !day || !time ? 'Pick a day and time first.' : !v.name ? 'Please add your name.' : !$('b-email').checkValidity() || !v.email ? 'Please check your email address.' : '';
+    $('bkErr').hidden = !bad; $('bkErr').textContent = bad;
+    if (bad) { if (day && time) $(v.name ? 'b-email' : 'b-name').focus(); return; }
+    var all = last.parts.concat(last.favorites), picked = [].map.call($('thumbs').querySelectorAll('input:checked'), function (c) { return all[+c.value]; });
+    var row = function (k, x) { return x ? '<dt>' + k + '</dt><dd>' + esc(x) + '</dd>' : ''; };
+    $('done').innerHTML = '<h3>You’re on the calendar, ' + nb(v.name.split(' ')[0]) + '.</h3>' +
+      '<p>' + whenText() + '. A Zoom link would be on its way to ' + esc(v.email) + '.</p>' +
+      '<p class="note">This is a preview. Nothing was sent and no call was&nbsp;booked.</p>' +
+      '<h3 style="font-size:22px">What Jeannie would&nbsp;get</h3>' +
+      '<div class="mail"><div class="mail__h"><b>New call request from ' + esc(v.name) + (v.company ? ', ' + esc(v.company) : '') + '</b>' + whenText() + ' on&nbsp;Zoom</div><div class="mail__b"><dl>' +
+      row('Their part', asked.text) + row('Where it’s used', asked.use.trim()) + row('Material', asked.material.trim()) + row('How many', asked.qty.trim()) + row('Email', v.email) + row('Phone', v.phone) + row('Their note', v.note) + '</dl>' +
+      (picked.length ? '<ul>' + picked.map(function (p) { return '<li><img src="' + src(p, 'c_fill,g_auto,w_144,h_144') + '" alt=""><span><b>' + esc(p.name) + '</b>' + nb(p.why) + '</span></li>'; }).join('') + '</ul>' : '') +
+      '</div></div><div class="done__a"><button type="button" class="btn btn--primary" data-again>Try another part</button><button type="button" class="btn btn--ghost" data-back>Back to the booking</button></div>';
+    $('bk').hidden = true; $('done').hidden = false; $('done').focus({ preventScroll: true }); talk.scrollIntoView({ behavior: 'smooth' });
+  });
+  $('done').addEventListener('click', function (e) {
+    if (e.target.closest('[data-back]')) { $('done').hidden = true; $('bk').hidden = false; }
+    if (e.target.closest('[data-again]')) { $('text').value = ''; $('text').focus(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+  });
+})();
+</script>
+<script src="js/admin.js" defer></script>
+<script src="js/nav.js" defer></script>
+</body>
+</html>

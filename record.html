@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Tell a Part Story · Security Molding (Internal)</title>
+<!-- CONCEPT (Dec 2026). Record or choose audio, pick the part, see a draft episode page.
+     The audio stays in this browser: nothing is uploaded, transcribed, saved or published yet. -->
+<meta name="robots" content="noindex, nofollow">
+<link rel="canonical" href="https://securitymolding.com/record">
+<link rel="icon" type="image/svg+xml" href="assets/logo-security-molding-21spr2026.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/brand.css">
+<link rel="stylesheet" href="css/partlib.css">
+<link rel="stylesheet" href="css/episode.css">
+<style>
+  .ribbon { background: #FFF3CD; color: #5c3f00; font-size: 14px; text-align: center; padding: 9px 16px; }
+  .rc { max-width: 860px; margin: 0 auto; padding: clamp(28px,4vw,48px) var(--s-5) 80px; }
+  .rc > h2 { font-size: clamp(30px,5vw,46px); line-height: 1.08; letter-spacing: -.025em; margin: 0 0 var(--s-3); } .rc .intro { font-size: 19px; line-height: 1.55; color: var(--sm-gray-80); margin: 0 0 var(--s-6); max-width: 60ch; }
+  .st { background: #fff; border: 1px solid var(--sm-rule); border-radius: var(--r-md); padding: clamp(18px,3vw,28px); margin: 0 0 var(--s-4); } .st h3 { font-size: 22px; margin: 0 0 6px; } .st > p { margin: 0 0 var(--s-4); font-size: 16px; color: var(--sm-gray-80); }
+  .pick { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px,1fr)); gap: 12px; max-height: 420px; overflow: auto; padding: 4px; } .pick label { position: relative; font-size: 14px; line-height: 1.3; } .pick input, .chips input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; } .pick img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 8px; border: 1px solid var(--sm-rule); margin-bottom: 6px; } .pick input:checked + img { outline: 3px solid var(--sm-red); } .pick input:focus-visible + img { outline: 3px solid var(--sm-sky); }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; } .chips label { position: relative; } .chips span { display: block; border: 1px solid var(--sm-gray-40); border-radius: 999px; padding: 10px 18px; font-weight: 600; } .chips input:checked + span { background: var(--sm-black); color: #fff; border-color: var(--sm-black); } .chips input:focus-visible + span { outline: 3px solid var(--sm-sky); }
+  .qs { margin: 0; padding-left: 22px; font-size: 18px; line-height: 1.5; } .qs li { margin-bottom: 8px; }
+  .au { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; } .au .pl-btn { position: relative; padding: 14px 22px; font-size: 16px; } .au input[type=file] { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; } .au audio { width: 100%; } #aMsg { font-weight: 600; margin: var(--s-3) 0 0; }
+  .ideas { columns: 2; column-gap: 32px; margin: 0; padding-left: 26px; font-size: 16px; line-height: 1.4; } .ideas li { break-inside: avoid; margin-bottom: 10px; } .ideas button { text-align: left; text-decoration: underline; text-decoration-color: var(--sm-gray-40); text-underline-offset: 3px; } .ideas button:hover { color: var(--sm-red); }
+  .err { color: var(--sm-red-deep); font-weight: 600; }
+  .next { max-width: 1160px; margin: 0 auto; padding: var(--s-6) var(--s-5); } .next h2 { font-size: 30px; margin: 0 0 8px; } .next p { font-size: 18px; margin: 0 0 var(--s-4); color: var(--sm-gray-80); max-width: 66ch; }
+  @media (max-width: 600px) { .ideas { columns: 1; } .au .pl-btn { width: 100%; } }
+</style>
+</head>
+<body>
+<header class="pl-bar"><a class="pl-bar__home" href="/" aria-label="Security Molding home"><img src="assets/logo-security-molding-21spr2026.svg" alt=""></a><h1>One Word: Plastics</h1><span class="pl-bar__sp"></span><a class="pl-btn pl-btn--sm" href="podcast">See the show</a></header>
+<div class="ribbon"><b>Concept to try out.</b> Your recording stays on this device. Nothing is uploaded or published&nbsp;yet.</div>
+<main>
+<form class="rc" id="f" novalidate>
+  <h2>Tell the story of a&nbsp;part</h2>
+  <p class="intro">Pick a part, talk about it like you would to a friend, and stop when you're done. Five to seven minutes is&nbsp;plenty.</p>
+  <section class="st"><h3>Which part?</h3><p>Pick one, or a few that go&nbsp;together.</p><div class="pick" id="pick">Loading…</div></section>
+  <section class="st"><h3>Who's talking?</h3><p>One person is fine. Two is more&nbsp;fun.</p><div class="chips"><label><input type="checkbox" name="who" value="Jeannie"><span>Jeannie</span></label><label><input type="checkbox" name="who" value="Julian"><span>Julian</span></label><label><input type="checkbox" name="who" value="Lynn"><span>Lynn</span></label><label><input type="checkbox" name="who" value="a guest"><span>Someone else</span></label></div></section>
+  <section class="st"><h3>What to talk about</h3><p>You don't need a script. Just answer&nbsp;these.</p><ol class="qs"><li>What is it, and where would I find&nbsp;it?</li><li>Who needed it, and&nbsp;why?</li><li>How did you make&nbsp;it?</li><li>What went wrong, and how did you fix&nbsp;it?</li><li>What's something most people would never&nbsp;guess?</li></ol></section>
+  <section class="st"><h3>Add your recording</h3><p>Record it here, or choose one from your phone's voice memo&nbsp;app.</p>
+    <div class="au"><button type="button" class="pl-btn pl-btn--red" id="rec">Start recording</button><label class="pl-btn">Choose a recording<input type="file" id="file" accept="audio/*,.m4a,.mp3,.wav" aria-label="Choose a recording"></label><audio id="prev" controls hidden></audio></div><p id="aMsg" role="status"></p></section>
+  <section class="st"><h3>Give it a name</h3><p>Or leave it blank and we'll use the part's&nbsp;name.</p><input class="pl-input" id="title" maxlength="80" aria-label="Episode name" placeholder="The long red handle"></section>
+  <p class="err" id="err" role="alert" hidden></p>
+  <button class="pl-btn pl-btn--red" style="font-size:18px;padding:16px 28px" type="submit">Show me the episode page</button>
+  <section class="st" style="margin-top:var(--s-7)"><h3>Twelve stories, twelve&nbsp;emails</h3><p>Ideas for a first year, one a month. Tap one to use its&nbsp;name.</p><ol class="ideas" id="ideas"></ol></section>
+</form>
+<div id="out" hidden><div class="next"><h2>Here's your draft&nbsp;page</h2><p>Your own recording plays below. In the finished tool, the dashed boxes fill in from what you said. You'd read it over, fix anything, and approve it. Then it goes out as a podcast episode and becomes that month's&nbsp;email.</p><button type="button" class="pl-btn" id="back">Back to the recording</button></div><div id="ep"></div></div>
+</main>
+<script src="js/partlib.js"></script>
+<script src="js/episode.js"></script>
+<script>
+(function () {
+  var L = window.PartLib, $ = function (i) { return document.getElementById(i); }, parts = [], audio = null, dur = 0, rec = null, tick;
+  var IDEAS = ['The first press, 1972', 'Moving to 255 Factory Road', 'The tools we set in amber', 'The long red handle', 'The corner that holds an RV screen', 'A spring made of plastic', 'The clear clip', 'The lock we put together here', 'The garage door handle', 'The big white knob', 'Two shifts in 2020', 'Passing it on'];
+  $('ideas').innerHTML = IDEAS.map(function (t) { return '<li><button type="button">' + t + '</button></li>'; }).join('');
+  $('ideas').addEventListener('click', function (e) { if (e.target.tagName === 'BUTTON') { $('title').value = e.target.textContent; $('title').scrollIntoView({ behavior: 'smooth', block: 'center' }); } });
+  L.login(function () { L.call('list').then(function (j) {
+    parts = j.items.filter(function (i) { return i.status === 'approved' && i.clean; }).map(function (it) { var x = it.info || (j.drafts || {})[it.id] || {}; return { name: x.name || it.name || 'Part', what: x.what || '', img: it.clean }; });
+    $('pick').innerHTML = parts.map(function (p, i) { return '<label><input type="checkbox" name="part" value="' + i + '"><img src="' + L.img(p.img, 'c_fill,g_center,w_220,h_220,f_auto,q_auto') + '" alt="" loading="lazy">' + L.esc(p.name) + '</label>'; }).join('');
+  }, function (e) { $('pick').textContent = 'Could not load the parts. ' + e.message; }); });
+  var fmt = function (s) { return Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0'); };
+  function use(blob, known) {
+    if (audio) URL.revokeObjectURL(audio); audio = URL.createObjectURL(blob); dur = known || 0;
+    var a = $('prev'); a.hidden = false; a.src = audio; $('aMsg').textContent = known ? 'Got it. ' + fmt(known) + ' recorded.' : 'Got it.';
+    a.onloadedmetadata = function () { if (!known && isFinite(a.duration)) { dur = a.duration; $('aMsg').textContent = 'Got it. Your recording is ' + fmt(dur) + ' long.'; } };
+    a.onerror = function () { a.hidden = true; audio = null; $('aMsg').textContent = 'That file won’t play here. Try an M4A or MP3.'; };
+  }
+  $('file').addEventListener('change', function () { if (this.files[0]) use(this.files[0]); });
+  $('rec').addEventListener('click', function () {
+    if (rec) { rec.stop(); return; }
+    if (!navigator.mediaDevices || !window.MediaRecorder) { $('aMsg').textContent = 'This browser can’t record. Use your voice memo app, then choose the recording.'; return; }
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(function (s) {
+      var bits = [], t0 = Date.now(); rec = new MediaRecorder(s);
+      rec.ondataavailable = function (e) { bits.push(e.data); };
+      rec.onstop = function () { clearInterval(tick); s.getTracks().forEach(function (t) { t.stop(); }); var b = new Blob(bits, { type: rec.mimeType }); rec = null; $('rec').textContent = 'Record again'; use(b, Math.max(1, (Date.now() - t0) / 1000)); };
+      rec.start(); $('rec').textContent = 'Stop recording'; $('aMsg').textContent = 'Recording… 0:00'; tick = setInterval(function () { $('aMsg').textContent = 'Recording… ' + fmt((Date.now() - t0) / 1000); }, 500);
+    }, function () { $('aMsg').textContent = 'We need permission to use the microphone. You can also choose a recording instead.'; });
+  });
+  $('f').addEventListener('submit', function (e) {
+    e.preventDefault(); var d = new FormData(this), p = d.getAll('part').map(function (i) { return parts[+i]; }), w = d.getAll('who');
+    var bad = rec ? 'Stop the recording first.' : !p.length ? 'Pick at least one part.' : !w.length ? 'Tell us who’s talking.' : !audio ? 'Add a recording first.' : '';
+    $('err').hidden = !bad; $('err').textContent = bad; if (bad) return;
+    $('prev').pause(); this.hidden = true; $('out').hidden = false;
+    SMEpisode($('ep'), { title: $('title').value.trim() || p[0].name, who: w.length > 1 ? w.slice(0, -1).join(', ') + ' and ' + w[w.length - 1] : w[0], parts: p, audio: audio, duration: dur || 1 }); window.scrollTo(0, 0);
+  });
+  $('back').addEventListener('click', function () { var a = $('ep').querySelector('audio'); if (a) a.pause(); $('out').hidden = true; $('f').hidden = false; window.scrollTo(0, 0); });
+})();
+</script>
+</body>
+</html>
